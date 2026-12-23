@@ -3,7 +3,7 @@ import plotly.graph_objects as go
 import pycountry
 from dash import Dash, dcc, html
 
-from components.chart_theme import CHART_TEMPLATE
+from components.chart_theme import CHART_ACCENT, CHART_ACCENT_LINE, CHART_TEMPLATE
 from reader import country_to_alpha2
 
 
@@ -71,11 +71,11 @@ def discovery_choropleth(summary: pd.DataFrame) -> go.Figure:
             zmin=0,
             zmax=summary["rate"].max() or 1,
             colorscale=[
-                [0.0, "#c2e9db"],
-                [0.16, "#8ad6c2"],
-                [0.32, "#46ad9f"],
-                [0.6, "#187e80"],
-                [1.0, "#084d63"],
+                [0.0, "#d2f8df"],
+                [0.16, "#9defb4"],
+                [0.32, "#66e491"],
+                [0.6, CHART_ACCENT],
+                [1.0, CHART_ACCENT_LINE],
             ],
             marker_line_color="#ffffff",
             marker_line_width=0.65,

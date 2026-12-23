@@ -8,7 +8,7 @@ import pandas as pd
 import plotly.graph_objects as go
 from dash import Dash, Input, Output, State, dcc, html
 
-from components.chart_theme import CHART_ACCENT, CHART_TEMPLATE
+from components.chart_theme import CHART_ACCENT, CHART_ACCENT_LINE, CHART_INK, CHART_TEMPLATE
 from reader import explode_genres
 
 
@@ -92,9 +92,9 @@ def bubble_chart(ranking: pd.DataFrame, view: str) -> go.Figure:
         return figure
 
     labels = ranking.iloc[:, 0].tolist()
-    minutes = (ranking["ms_played"] / 60_000).tolist()
-    longest = max(minutes)
-    radii = [sqrt(duration / longest) for duration in minutes]
+    durations = ranking["ms_played"].tolist()
+    longest = max(durations)
+    radii = [sqrt(duration / longest) for duration in durations]
     positions = pack_bubbles(radii, view)
     left = min(x - radii[index] for index, (x, _) in positions.items())
     right = max(x + radii[index] for index, (x, _) in positions.items())
@@ -108,7 +108,7 @@ def bubble_chart(ranking: pd.DataFrame, view: str) -> go.Figure:
     for index, (x, y) in positions.items():
         radius = radii[index]
         label = labels[index]
-        details = f"{minutes[index]:,.1f} minutes"
+        details = f"{durations[index] / 3_600_000:,.2f} hours"
         if view == "song":
             details = f"{ranking.at[index, 'artist_name']} · {details}"
         figure.add_trace(
@@ -118,8 +118,11 @@ def bubble_chart(ranking: pd.DataFrame, view: str) -> go.Figure:
                 mode="lines",
                 fill="toself",
                 fillcolor=CHART_ACCENT,
-                fillgradient=dict(type="radial", colorscale=[[0, "#197c76"], [1, "#0a5468"]]),
-                line=dict(color="#0b5a65", width=1),
+                fillgradient=dict(
+                    type="radial",
+                    colorscale=[[0, "#66ed88"], [0.56, CHART_ACCENT], [1, "#1bb653"]],
+                ),
+                line=dict(color=CHART_ACCENT_LINE, width=1),
                 hoveron="fills",
                 hoverinfo="none",
                 meta=dict(title=label, details=details),
@@ -144,7 +147,7 @@ def bubble_chart(ranking: pd.DataFrame, view: str) -> go.Figure:
                 text="<br>".join(escape(line) for line in lines),
                 showarrow=False,
                 captureevents=False,
-                font=dict(color="#ffffff", size=13, weight=650),
+                font=dict(color=CHART_INK, size=13, weight=650),
             )
 
     return figure
@@ -184,14 +187,14 @@ def top_listening_card(
         if view == "genre" and "genres" in selected.columns:
             note = "A play can count toward more than one genre."
         ranking = top_listening_time(selected, view)
-        return bubble_chart(ranking, view), None, f"Top 10 {VIEWS[view]}", note
+        return bubble_chart(ranking, view), None, f"My Top 10 {VIEWS[view]}", note
 
     return html.Section(
         [
             html.Header(
                 [
                     html.Div([
-                        html.H2("Top 10 songs", id="ranking-title"),
+                        html.H2("My Top 10 songs", id="ranking-title"),
                         html.P("Bubble area shows total listening time."),
                     ]),
                     html.Fieldset(

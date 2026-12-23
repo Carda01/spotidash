@@ -3,7 +3,8 @@ import plotly.graph_objects as go
 
 # Match the content and accent colors in assets/dashboard.css.
 CHART_INK = "#162937"
-CHART_ACCENT = "#0b7268"
+CHART_ACCENT = "#22d563"
+CHART_ACCENT_LINE = "#148441"
 CHART_GRID = "#dce7eb"
 CHART_TEMPLATE = go.layout.Template(
     layout=dict(

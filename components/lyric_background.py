@@ -13,7 +13,7 @@ PALETTES = (
     ("#fff4ee", "#8d2346", "#fc92ad"),
     ("#f0fcff", "#24588d", "#63c0fc"),
     ("#39254e", "#c2a8f4", "#e9d8ff"),
-    ("#103a35", "#a5e8ce", "#4bb7aa"),
+    ("#143622", "#c0f7ce", "#22d563"),
     ("#fff6d8", "#ad461f", "#ff9b60"),
 )
 
@@ -49,7 +49,7 @@ def lyric_sticker(phrase: str) -> html.Span:
     )
 
 
-def lyric_background() -> html.Div | None:
+def lyric_background(refresh_count: int = 0) -> html.Div | None:
     try:
         with LYRIC_CATALOG.open(encoding="utf-8-sig", newline="") as catalog:
             phrases = list(dict.fromkeys(
@@ -65,5 +65,5 @@ def lyric_background() -> html.Div | None:
     return html.Div(
         [lyric_sticker(phrase) for phrase in selected],
         className="lyric-background",
-        **{"aria-hidden": "true"},
+        **{"aria-hidden": "true", "data-refresh": refresh_count},
     )

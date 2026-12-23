@@ -68,17 +68,33 @@
     if (!scene) return;
     mountObserver.disconnect();
 
-    const layer = scene.querySelector(".lyric-background");
-    if (!layer) return;
+    const host = scene.querySelector("#background-layer");
+    if (!host) return;
     const heading = scene.querySelector(".page-heading");
+    let layer;
     let lastWidth = 0;
     const resizeObserver = new ResizeObserver(([entry]) => {
       const width = entry.contentRect.width;
-      if (width === lastWidth) return;
+      if (entry.target !== layer || width === lastWidth) return;
       lastWidth = width;
       if (width > 0) positionStickers(layer, heading);
     });
-    document.fonts.ready.then(() => resizeObserver.observe(layer));
+
+    function placeBackground() {
+      resizeObserver.disconnect();
+      const current = host.firstElementChild;
+      layer = current;
+      lastWidth = 0;
+      if (!current) return;
+      current.removeAttribute("data-positioned");
+      document.fonts.ready.then(() => {
+        if (layer === current) resizeObserver.observe(current);
+      });
+    }
+
+    const refreshObserver = new MutationObserver(placeBackground);
+    refreshObserver.observe(host, { childList: true, subtree: true, attributeFilter: ["data-refresh"] });
+    placeBackground();
   }
 
   const mountObserver = new MutationObserver(watchBackground);

@@ -22,6 +22,65 @@ from components.top_listening import top_listening_card
 from reader import load_dataset, plays_in_period
 
 
+def appearance_toolbar() -> html.Section:
+    return html.Section(
+        [
+            html.Header(
+                [
+                    html.H2("Appearance", id="appearance-title"),
+                    html.A(
+                        ["GitHub", html.Span("↗", **{"aria-hidden": "true"})],
+                        href="https://github.com/Carda01/spotidash",
+                        target="_blank",
+                        rel="noopener noreferrer",
+                        className="toolbar-action",
+                    ),
+                ],
+                className="dashboard-toolbar-heading",
+            ),
+            html.Div(
+                [
+                    html.Div(
+                        [
+                            html.Div(
+                                [
+                                    html.Span("Card wash", id="card-wash-label"),
+                                    html.Output("86%", id="card-wash-value"),
+                                ],
+                                className="card-wash-heading",
+                            ),
+                            dcc.Slider(
+                                id="card-wash",
+                                min=65,
+                                max=100,
+                                step=1,
+                                value=86,
+                                marks=None,
+                                allow_direct_input=False,
+                                updatemode="drag",
+                                persistence=True,
+                                persistence_type="local",
+                            ),
+                        ],
+                        className="card-wash-control",
+                        role="group",
+                        **{"aria-labelledby": "card-wash-label"},
+                    ),
+                    html.Button(
+                        [html.Span("↻", **{"aria-hidden": "true"}), "Refresh background"],
+                        id="refresh-background",
+                        n_clicks=0,
+                        className="toolbar-action",
+                    ),
+                ],
+                className="appearance-controls",
+            ),
+        ],
+        className="dashboard-toolbar appearance-toolbar liquid-glass",
+        **{"aria-labelledby": "appearance-title"},
+    )
+
+
 def year_selection_text(start_year: int, end_year: int) -> str:
     if end_year == start_year + 1:
         return f"Showing {start_year}"
@@ -51,7 +110,7 @@ def create_app(data: pd.DataFrame) -> Dash:
         initial_plays, initial_coverage = selected_listening(initial_years)
         initial_label = year_selection_text(*initial_years)
 
-    app = Dash(__name__, title="Spotidash · Listening history")
+    app = Dash(__name__, title="Spotidash")
     # Keep tick labels legible for imports spanning many years. The handles still move in one-year steps.
     year_span = end_year - first_year
     mark_step = max(1, (year_span + 7) // 8)
@@ -63,7 +122,7 @@ def create_app(data: pd.DataFrame) -> Dash:
                     html.H2("Year range", id="year-range-title"),
                     html.P(initial_label, id="year-range-summary", **{"aria-live": "polite"}),
                 ],
-                className="year-range-heading",
+                className="dashboard-toolbar-heading year-range-heading",
             ),
             html.Div(
                 [
@@ -81,18 +140,19 @@ def create_app(data: pd.DataFrame) -> Dash:
                         tooltip={"placement": "top"},
                     ),
                     html.P(
-                        "Each handle marks January 1. Filters the rankings, weekday and monthly charts.",
+                        "Filters the three charts in this card. Each handle marks January 1.",
                         id="year-range-note",
                     ),
                 ],
                 className="year-range-slider",
             ),
         ],
-        className="year-range-toolbar liquid-glass",
+        className="dashboard-toolbar year-range-toolbar liquid-glass",
         **{"aria-labelledby": "year-range-title", "aria-describedby": "year-range-note"},
     )
-    left_column = html.Div(
+    left_column = html.Section(
         [
+            year_range,
             top_listening_card(
                 app,
                 initial_plays,
@@ -102,10 +162,13 @@ def create_app(data: pd.DataFrame) -> Dash:
             monthly_listening_card(initial_plays, initial_coverage),
         ],
         id="left-column",
+        className="listening-panel",
+        **{"aria-label": "Listening charts by year"},
     )
 
     right_column = html.Div(
         [
+            appearance_toolbar(),
             listening_mood_card(app, plays),
             discovery_map_card(app, plays),
             concert_shortlist(app, plays),
@@ -116,18 +179,15 @@ def create_app(data: pd.DataFrame) -> Dash:
         [
             html.Header(
                 [
-                    html.P(
-                        [
-                            html.Span([html.I(), html.I(), html.I()], className="app-mark", **{"aria-hidden": "true"}),
-                            "Spotidash",
-                        ],
-                        className="app-name",
+                    html.Span(
+                        [html.I(), html.I(), html.I()],
+                        className="app-mark",
+                        **{"aria-hidden": "true"},
                     ),
-                    html.H1("Listening history"),
+                    html.H1("Spotidash"),
                 ],
                 className="page-heading",
             ),
-            year_range,
             html.Div(
                 [left_column, right_column],
                 className="dashboard-columns",
@@ -137,9 +197,30 @@ def create_app(data: pd.DataFrame) -> Dash:
     )
 
     def layout() -> html.Div:
-        return html.Div([lyric_background(), dashboard], className="dashboard-scene")
+        return html.Div(
+            [html.Div(lyric_background(), id="background-layer"), dashboard],
+            id="dashboard-scene",
+            className="dashboard-scene",
+        )
 
     app.layout = layout
+
+    app.clientside_callback(
+        """
+        function (wash) {
+            const percent = `${wash}%`;
+            return [{"--card-wash-opacity": percent}, percent];
+        }
+        """,
+        Output("dashboard-scene", "style"),
+        Output("card-wash-value", "children"),
+        Input("card-wash", "value"),
+    )
+    app.callback(
+        Output("background-layer", "children"),
+        Input("refresh-background", "n_clicks"),
+        prevent_initial_call=True,
+    )(lyric_background)
 
     @app.callback(
         Output("listening-hours", "figure"),

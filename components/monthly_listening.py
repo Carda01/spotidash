@@ -4,7 +4,7 @@ import pandas as pd
 import plotly.graph_objects as go
 from dash import dcc, html
 
-from components.chart_theme import CHART_ACCENT, CHART_TEMPLATE
+from components.chart_theme import CHART_ACCENT, CHART_ACCENT_LINE, CHART_TEMPLATE
 
 
 def average_monthly_listening(
@@ -54,6 +54,8 @@ def monthly_listening_chart(averages: pd.DataFrame) -> go.Figure:
                 [month_name[month], years] for month, years in averages["years"].items()
             ],
             marker_color=CHART_ACCENT,
+            marker_line_color=CHART_ACCENT_LINE,
+            marker_line_width=1,
             marker_cornerradius=6,
             hovertemplate=(
                 "<b>%{customdata[0]}</b><br>%{y:,.1f} hours on average"

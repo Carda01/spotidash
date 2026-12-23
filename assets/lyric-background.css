@@ -99,15 +99,41 @@
 }
 
 .dashboard-scene:has(.lyric-background) .page-heading {
-  border-color: rgb(255 255 255 / 54%);
+  --heading-fade-direction: to right;
+  --heading-opaque-stop: 29%;
+  --heading-fade-start: 41%;
+  --heading-fade-end: 76%;
+  border: 0;
+  overflow: visible;
   background-color: transparent;
-  background-image: linear-gradient(90deg, #fcfdff 0 29%, rgb(248 252 255 / 95%) 41%, transparent 76%);
+  background-image: linear-gradient(
+    var(--heading-fade-direction),
+    #fcfdff 0 var(--heading-opaque-stop),
+    rgb(248 252 255 / 95%) var(--heading-fade-start),
+    transparent var(--heading-fade-end)
+  );
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 
 .dashboard-scene:has(.lyric-background) .page-heading::before {
   content: none;
+}
+
+.dashboard-scene:has(.lyric-background) .page-heading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background-image: linear-gradient(
+    var(--heading-fade-direction),
+    rgb(255 255 255 / 54%) var(--heading-fade-start),
+    transparent var(--heading-fade-end)
+  );
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
 }
 
 @media (max-width: 640px) {
@@ -121,8 +147,11 @@
   }
 
   .dashboard-scene:has(.lyric-background) .page-heading {
+    --heading-fade-direction: to bottom;
+    --heading-opaque-stop: 47%;
+    --heading-fade-start: 59%;
+    --heading-fade-end: 89%;
     padding-bottom: 72px;
-    background-image: linear-gradient(#fcfdff 0 47%, rgb(248 252 255 / 90%) 59%, transparent 89%);
   }
 }
 

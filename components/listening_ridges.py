@@ -3,7 +3,7 @@ import pandas as pd
 import plotly.graph_objects as go
 from dash import dcc, html
 
-from components.chart_theme import CHART_ACCENT, CHART_GRID, CHART_TEMPLATE
+from components.chart_theme import CHART_ACCENT_LINE, CHART_GRID, CHART_TEMPLATE
 
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 HOURS_PER_DAY = 24
@@ -96,9 +96,9 @@ def listening_ridgeplot(share: pd.DataFrame) -> go.Figure:
                 customdata=list(zip(hour_labels, values)),
                 name=weekday,
                 mode="lines",
-                line=dict(color=CHART_ACCENT, width=2),
+                line=dict(color=CHART_ACCENT_LINE, width=2),
                 fill="tonexty",
-                fillcolor="rgba(71, 171, 152, 0.26)",
+                fillcolor="rgba(34, 213, 99, 0.27)",
                 hovertemplate=(
                     f"<b>{weekday} · %{{customdata[0]}}</b>"
                     "<br>%{customdata[1]:.1f}% of the day’s listening<extra></extra>"
@@ -114,7 +114,7 @@ def listening_ridges_card(plays: pd.DataFrame) -> html.Section:
         [
             html.Header(
                 [
-                    html.H2("When you listen", id="listening-hours-title"),
+                    html.H2("When do I listen?", id="listening-hours-title"),
                     html.P("Share of each weekday’s listening by hour · Clock time as stored"),
                 ],
                 className="chart-heading",

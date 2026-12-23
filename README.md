@@ -13,7 +13,7 @@ The ridgeline below the cloud shows each hour’s percentage of all listening on
 
 The Premium chart averages listening hours for each calendar month across years. It excludes partial months at the ends of the export and counts complete months with no plays as zero.
 
-The floating year slider filters the bubble cloud, ridgeline, and Premium chart. Each handle marks January 1 of its year, so a range of 2023 to 2024 shows only 2023.
+The left-column card groups the year slider with the bubble cloud, ridgeline, and Premium chart it filters. Each handle marks January 1 of its year, so a range of 2023 to 2024 shows only 2023. The Appearance toolbar adjusts the chart cards' opacity, resamples the lyric background, and opens the GitHub repository.
 
 When `data/background-lyrics.csv` is present, each page load samples up to 20 distinct entries from its `excerpt` column. The phrases drift across the full dashboard and scroll with it. They stay still relative to the page when reduced motion is enabled.
 

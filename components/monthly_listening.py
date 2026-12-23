@@ -2,6 +2,7 @@ from calendar import month_abbr, month_name
 
 import pandas as pd
 import plotly.graph_objects as go
+from dash import dcc, html
 
 
 def average_monthly_listening(
@@ -92,3 +93,31 @@ def monthly_listening_chart(averages: pd.DataFrame) -> go.Figure:
             bgcolor="#ffffff",
         )
     return figure
+
+
+def monthly_listening_card(
+    plays: pd.DataFrame, coverage: tuple[pd.Timestamp, pd.Timestamp]
+) -> html.Section:
+    return html.Section(
+        [
+            html.Header(
+                html.H2("When should I pay for premium", id="monthly-listening-title"),
+                className="chart-heading",
+            ),
+            html.Div(
+                dcc.Graph(
+                    id="monthly-listening",
+                    figure=monthly_listening_chart(average_monthly_listening(plays, coverage)),
+                    config={"displayModeBar": False},
+                    responsive=True,
+                ),
+                className="monthly-chart",
+            ),
+            html.P(
+                "Averages use complete calendar months in the export.",
+                className="chart-note",
+            ),
+        ],
+        className="chart-card",
+        **{"aria-labelledby": "monthly-listening-title"},
+    )

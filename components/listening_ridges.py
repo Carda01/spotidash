@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
+from dash import dcc, html
 
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 HOURS_PER_DAY = 24
@@ -109,3 +110,32 @@ def listening_ridgeplot(share: pd.DataFrame) -> go.Figure:
         )
 
     return figure
+
+
+def listening_ridges_card(plays: pd.DataFrame) -> html.Section:
+    return html.Section(
+        [
+            html.Header(
+                [
+                    html.H2("When you listen", id="listening-hours-title"),
+                    html.P("Share of each weekday’s listening by hour · Clock time as stored"),
+                ],
+                className="chart-heading",
+            ),
+            html.Div(
+                dcc.Graph(
+                    id="listening-hours",
+                    figure=listening_ridgeplot(weekly_listening_share(plays)),
+                    config={"displayModeBar": False},
+                    responsive=True,
+                ),
+                className="ridge-chart",
+            ),
+            html.P(
+                "Time in each hour is estimated from playback end times and durations.",
+                className="chart-note",
+            ),
+        ],
+        className="chart-card",
+        **{"aria-labelledby": "listening-hours-title"},
+    )

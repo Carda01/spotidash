@@ -1,6 +1,7 @@
 import pandas as pd
 import plotly.graph_objects as go
 import pycountry
+from dash import Dash, dcc, html
 
 from reader import country_to_alpha2
 
@@ -115,3 +116,35 @@ def discovery_choropleth(summary: pd.DataFrame) -> go.Figure:
         bgcolor="#ffffff",
     )
     return figure
+
+
+def discovery_map_card(app: Dash, plays: pd.DataFrame) -> html.Section:
+    return html.Section(
+        [
+            html.Header(
+                [
+                    html.H2("Discovery Map", id="discovery-map-title"),
+                    html.P("Where you heard songs for the first time"),
+                ],
+                className="chart-heading",
+            ),
+            html.Div(
+                dcc.Graph(
+                    id="discovery-map",
+                    figure=discovery_choropleth(country_discoveries(plays)),
+                    config={
+                        "topojsonURL": app.get_asset_url("topojson/"),
+                        "displayModeBar": True,
+                        "modeBarButtonsToRemove": ["toImage", "select2d", "lasso2d"],
+                        "showSendToCloud": False,
+                        "displaylogo": False,
+                    },
+                    responsive=True,
+                ),
+                className="discovery-map",
+            ),
+            html.P("Based on your full listening history.", className="chart-note"),
+        ],
+        className="chart-card",
+        **{"aria-labelledby": "discovery-map-title"},
+    )

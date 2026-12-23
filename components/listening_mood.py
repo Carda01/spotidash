@@ -12,7 +12,7 @@ from dash import Dash, Input, Output, State, dcc, html
 
 from reader import plays_in_period
 
-MOOD_CATALOG = Path(__file__).with_name("catalog") / "genre_moods.csv"
+MOOD_CATALOG = Path(__file__).resolve().parents[1] / "catalog" / "genre_moods.csv"
 ENERGY_HINTS = {"Lower", "Elevated"}
 ENERGY_LABELS = ("Mellow", "Easygoing", "Balanced", "Lively", "High-energy")
 ENERGY_FULL_SCALE = 80

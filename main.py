@@ -4,13 +4,21 @@ import pandas as pd
 import plotly.graph_objects as go
 from dash import Dash, Input, Output, dcc, html
 
-from concert_shortlist import concert_shortlist
-from discovery_map import country_discoveries, discovery_choropleth
-from listening_mood import listening_mood_card
-from listening_ridges import listening_ridgeplot, weekly_listening_share
-from monthly_listening import average_monthly_listening, monthly_listening_chart
+from components.concert_shortlist import concert_shortlist
+from components.discovery_map import discovery_map_card
+from components.listening_mood import listening_mood_card
+from components.listening_ridges import (
+    listening_ridgeplot,
+    listening_ridges_card,
+    weekly_listening_share,
+)
+from components.monthly_listening import (
+    average_monthly_listening,
+    monthly_listening_card,
+    monthly_listening_chart,
+)
+from components.top_listening import top_listening_card
 from reader import load_dataset, plays_in_period
-from top_listening import top_listening_card
 
 
 def year_selection_text(start_year: int, end_year: int) -> str:
@@ -50,57 +58,8 @@ def create_app(data: pd.DataFrame) -> Dash:
                 initial_plays,
                 lambda years: selected_listening(years)[0] if has_timestamps else plays,
             ),
-            html.Section(
-                [
-                    html.Header(
-                        [
-                            html.H2("When you listen", id="listening-hours-title"),
-                            html.P("Share of each weekday’s listening by hour · Clock time as stored"),
-                        ],
-                        className="chart-heading",
-                    ),
-                    html.Div(
-                        dcc.Graph(
-                            id="listening-hours",
-                            figure=listening_ridgeplot(weekly_listening_share(initial_plays)),
-                            config={"displayModeBar": False},
-                            responsive=True,
-                        ),
-                        className="ridge-chart",
-                    ),
-                    html.P(
-                        "Time in each hour is estimated from playback end times and durations.",
-                        className="chart-note",
-                    ),
-                ],
-                className="chart-card",
-                **{"aria-labelledby": "listening-hours-title"},
-            ),
-            html.Section(
-                [
-                    html.Header(
-                        html.H2("When should I pay for premium", id="monthly-listening-title"),
-                        className="chart-heading",
-                    ),
-                    html.Div(
-                        dcc.Graph(
-                            id="monthly-listening",
-                            figure=monthly_listening_chart(
-                                average_monthly_listening(initial_plays, initial_coverage)
-                            ),
-                            config={"displayModeBar": False},
-                            responsive=True,
-                        ),
-                        className="monthly-chart",
-                    ),
-                    html.P(
-                        "Averages use complete calendar months in the export.",
-                        className="chart-note",
-                    ),
-                ],
-                className="chart-card",
-                **{"aria-labelledby": "monthly-listening-title"},
-            ),
+            listening_ridges_card(initial_plays),
+            monthly_listening_card(initial_plays, initial_coverage),
             html.Section(
                 [
                     html.Header(
@@ -139,37 +98,12 @@ def create_app(data: pd.DataFrame) -> Dash:
         id="left-column",
     )
 
-    discovery_card = html.Section(
-        [
-            html.Header(
-                [
-                    html.H2("Discovery Map", id="discovery-map-title"),
-                    html.P("Where you heard songs for the first time"),
-                ],
-                className="chart-heading",
-            ),
-            html.Div(
-                dcc.Graph(
-                    id="discovery-map",
-                    figure=discovery_choropleth(country_discoveries(plays)),
-                    config={
-                        "topojsonURL": app.get_asset_url("topojson/"),
-                        "displayModeBar": True,
-                        "modeBarButtonsToRemove": ["toImage", "select2d", "lasso2d"],
-                        "showSendToCloud": False,
-                        "displaylogo": False,
-                    },
-                    responsive=True,
-                ),
-                className="discovery-map",
-            ),
-            html.P("Based on your full listening history.", className="chart-note"),
-        ],
-        className="chart-card",
-        **{"aria-labelledby": "discovery-map-title"},
-    )
     right_column = html.Div(
-        [listening_mood_card(app, plays), discovery_card, concert_shortlist(app, plays)],
+        [
+            listening_mood_card(app, plays),
+            discovery_map_card(app, plays),
+            concert_shortlist(app, plays),
+        ],
         id="right-column",
     )
     app.layout = html.Main(

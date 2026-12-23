@@ -9,7 +9,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-from concert_shortlist import CATALOG_PATH
+from components.concert_shortlist import CATALOG_PATH
 
 ARTISTS = {
     "Bad Bunny": "89aa5ecb-59ad-46f5-b3eb-2d424e941f19",

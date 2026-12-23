@@ -8,7 +8,7 @@ import pandas as pd
 from dash import ALL, Dash, Input, Output, State, ctx, dcc, html
 from dash.exceptions import PreventUpdate
 
-CATALOG_PATH = Path(__file__).with_name("catalog") / "musicbrainz-artists.json"
+CATALOG_PATH = Path(__file__).resolve().parents[1] / "catalog" / "musicbrainz-artists.json"
 ARTIST_LIMIT = 20
 VISIBLE_ARTISTS = 10
 

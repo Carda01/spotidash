@@ -19,6 +19,8 @@ The Discovery Map uses the full listening history. It identifies songs by track 
 
 The concert shortlist ranks your 20 most-listened artists by the percentage of their MusicBrainz catalog you have heard. It uses official albums, EPs, and singles, excluding compilations, live releases, and remixes. Matches use track title and album when needed. Hide fills the slot with the next ranked artist, and Reset restores the first 10. The bundled snapshot covers the default export’s top 20 and works without live API calls. Refresh it with `uv run refresh_musicbrainz.py`. [MusicBrainz catalog data and licensing](https://musicbrainz.org/doc/About/Data_License).
 
+Listening mood uses today’s listening in your browser’s time zone, or the latest listening day in the export. Choose a date to view that day, or clear the picker to return to the automatic date. The card splits each play’s time among its distinct mood hints and shows Mixed when the leading two differ by less than 10 percentage points. The energy dial starts in the middle and adds one step for each elevated play or subtracts one step for each lower-energy play. Unspecified and conflicting tags leave the dial unchanged. A net difference of 80 plays reaches either end of the dial. Both estimates use the genre associations in `catalog/genre_moods.csv`.
+
 The app loads the tab-separated export at `data/dataset_full.csv` by default. To use a different file with the same columns, set `SPOTIDASH_DATASET`:
 
 ```sh

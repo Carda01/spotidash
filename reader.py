@@ -15,6 +15,16 @@ import pycountry
 DEFAULT_DATA_DIR = Path(__file__).resolve().parent / "data"
 
 
+def plays_in_period(plays: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> pd.DataFrame:
+    """Keep the part of each playback interval within the requested time range."""
+    ends = plays["ts"]
+    starts = ends - pd.to_timedelta(plays["ms_played"], unit="ms")
+    overlaps = ends.gt(start) & starts.lt(end)
+    ends = ends.loc[overlaps].clip(upper=end)
+    starts = starts.loc[overlaps].clip(lower=start)
+    return plays.loc[overlaps].assign(ts=ends, ms_played=(ends - starts).dt.total_seconds() * 1000)
+
+
 @lru_cache(maxsize=128)
 def country_to_alpha2(country_name: str) -> Optional[str]:
     """Map a country name to its ISO 3166-1 alpha-2 code using pycountry."""

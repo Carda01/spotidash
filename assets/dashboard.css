@@ -184,6 +184,90 @@ body {
   background: transparent;
 }
 
+.daily-mood-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.daily-mood-heading > .dash-datepicker {
+  position: relative;
+  z-index: 2;
+  flex: 0 1 11rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.daily-mood-body {
+  margin: 10px clamp(16px, 3vw, 28px) 20px;
+}
+
+.daily-mood-value {
+  margin: 0 0 4px;
+  color: #26775e;
+  font-size: clamp(24px, 6cqw, 34px);
+  font-weight: 720;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.daily-mood-note {
+  margin: 0;
+  color: #52645a;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.daily-energy {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #e8ede8;
+}
+
+.daily-energy h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.daily-energy-gauge {
+  --energy-position: 0;
+  max-width: 330px;
+  margin: 4px auto;
+}
+
+.daily-energy-dial {
+  height: 205px;
+}
+
+.daily-energy-gauge .scatterlayer .trace:nth-child(2) .js-line {
+  stroke-dasharray: max(0px, calc(-100px * var(--energy-position))) 100px;
+}
+
+.daily-energy-gauge .scatterlayer .trace:nth-child(3) .js-line {
+  stroke-dasharray: max(0px, calc(100px * var(--energy-position))) 100px;
+}
+
+.daily-energy-gauge .scatterlayer .trace:last-child .js-line {
+  transform-box: fill-box;
+  transform-origin: left center;
+  transform: rotate(calc(-90deg + var(--energy-position) * var(--energy-half-sweep)));
+}
+
+.daily-energy-reading {
+  text-align: center;
+  font-size: 25px;
+  font-weight: 650;
+  line-height: 1.05;
+}
+
+.daily-energy-counts {
+  margin-top: 8px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
 .year-range-heading {
   display: flex;
   justify-content: space-between;

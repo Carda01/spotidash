@@ -10,9 +10,10 @@ from dash import Dash, Input, Output, dcc, html
 
 from concert_shortlist import concert_shortlist
 from discovery_map import country_discoveries, discovery_choropleth
+from listening_mood import listening_mood_card
 from listening_ridges import listening_ridgeplot, weekly_listening_share
 from monthly_listening import average_monthly_listening, monthly_listening_chart
-from reader import explode_genres, load_dataset
+from reader import explode_genres, load_dataset, plays_in_period
 
 VIEWS = {"song": "songs", "genre": "genres", "artist": "artists"}
 BUBBLE_COLOR = "#26775e"
@@ -158,15 +159,6 @@ def bubble_chart(ranking: pd.DataFrame, view: str) -> go.Figure:
     return figure
 
 
-def plays_in_years(plays: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> pd.DataFrame:
-    ends = plays["ts"]
-    starts = ends - pd.to_timedelta(plays["ms_played"], unit="ms")
-    overlaps = ends.gt(start) & starts.lt(end)
-    ends = ends.loc[overlaps].clip(upper=end)
-    starts = starts.loc[overlaps].clip(lower=start)
-    return plays.loc[overlaps].assign(ts=ends, ms_played=(ends - starts).dt.total_seconds() * 1000)
-
-
 def year_selection_text(start_year: int, end_year: int) -> str:
     if end_year == start_year + 1:
         return f"Showing {start_year}"
@@ -187,7 +179,7 @@ def create_app(data: pd.DataFrame) -> Dash:
         start = pd.Timestamp(year=years[0], month=1, day=1)
         end = pd.Timestamp(year=years[1], month=1, day=1)
         coverage = (max(first, start), min(last, end - pd.Timedelta(days=1)))
-        return plays_in_years(plays, start, end), coverage
+        return plays_in_period(plays, start, end), coverage
 
     initial_years = [first_year, end_year]
     initial_label = "No dated listening history."
@@ -362,7 +354,7 @@ def create_app(data: pd.DataFrame) -> Dash:
         **{"aria-labelledby": "discovery-map-title"},
     )
     right_column = html.Div(
-        [discovery_card, concert_shortlist(app, plays)],
+        [listening_mood_card(app, plays), discovery_card, concert_shortlist(app, plays)],
         id="right-column",
     )
     app.layout = html.Main(

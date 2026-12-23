@@ -10,6 +10,7 @@ import pandas as pd
 import plotly.graph_objects as go
 from dash import Dash, Input, Output, State, dcc, html
 
+from components.chart_theme import CHART_ACCENT, CHART_GRID, CHART_INK, CHART_TEMPLATE
 from reader import plays_in_period
 
 MOOD_CATALOG = Path(__file__).resolve().parents[1] / "catalog" / "genre_moods.csv"
@@ -98,16 +99,15 @@ def energy_gauge() -> go.Figure:
             hoverinfo="skip",
         )
 
-    needle_color = "#172a22"
     figure = go.Figure([
-        arc(center + half_sweep, center - half_sweep, "#e8ede8"),
-        arc(center, center + half_sweep, "#26775e"),
-        arc(center, center - half_sweep, "#26775e"),
+        arc(center + half_sweep, center - half_sweep, CHART_GRID),
+        arc(center, center + half_sweep, CHART_ACCENT),
+        arc(center, center - half_sweep, CHART_ACCENT),
         go.Scatter(
             x=[0],
             y=[0],
             mode="markers",
-            marker=dict(color=needle_color, size=9),
+            marker=dict(color=CHART_INK, size=9),
             hoverinfo="skip",
         ),
         # The last trace points right at rest. CSS rotates it around the left end.
@@ -115,7 +115,7 @@ def energy_gauge() -> go.Figure:
             x=[0, 0.84],
             y=[0, 0],
             mode="lines",
-            line=dict(color=needle_color, width=3),
+            line=dict(color=CHART_INK, width=3),
             hoverinfo="skip",
         ),
     ])
@@ -133,11 +133,8 @@ def energy_gauge() -> go.Figure:
             yshift=-7 if side_label else 0,
         )
     figure.update_layout(
-        template="plotly_white",
+        template=CHART_TEMPLATE,
         margin=dict(l=8, r=8, t=8, b=4),
-        paper_bgcolor="#ffffff",
-        plot_bgcolor="#ffffff",
-        font=dict(family="Inter, system-ui, sans-serif", color="#172a22", size=12),
         showlegend=False,
         xaxis=dict(visible=False, fixedrange=True, range=[-1.88, 1.88], constrain="domain"),
         yaxis=dict(
@@ -223,8 +220,13 @@ def listening_mood_card(app: Dash, plays: pd.DataFrame) -> html.Section:
 
         mood, mood_coverage, steps = summarize_mood(selected, lookup)
         body = [
-            html.P(mood, className="daily-mood-value"),
-            html.P(f"Mood hints cover {mood_coverage:.0f}% of listening time.", className="daily-mood-note"),
+            html.Div(
+                [
+                    html.P(mood, className="daily-mood-value"),
+                    html.P(f"Mood hints cover {mood_coverage:.0f}% of listening time.", className="daily-mood-note"),
+                ],
+                className="daily-mood-result",
+            ),
             energy_display(day, steps, len(selected)),
         ]
         return day_label, body, day

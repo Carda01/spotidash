@@ -12,6 +12,7 @@ from components.listening_ridges import (
     listening_ridges_card,
     weekly_listening_share,
 )
+from components.lyric_background import lyric_background
 from components.monthly_listening import (
     average_monthly_listening,
     monthly_listening_card,
@@ -51,6 +52,45 @@ def create_app(data: pd.DataFrame) -> Dash:
         initial_label = year_selection_text(*initial_years)
 
     app = Dash(__name__, title="Spotidash · Listening history")
+    # Keep tick labels legible for imports spanning many years. The handles still move in one-year steps.
+    year_span = end_year - first_year
+    mark_step = max(1, (year_span + 7) // 8)
+    marked_years = [*range(first_year, end_year - mark_step // 2, mark_step), end_year]
+    year_range = html.Section(
+        [
+            html.Header(
+                [
+                    html.H2("Year range", id="year-range-title"),
+                    html.P(initial_label, id="year-range-summary", **{"aria-live": "polite"}),
+                ],
+                className="year-range-heading",
+            ),
+            html.Div(
+                [
+                    dcc.RangeSlider(
+                        id="year-range",
+                        min=first_year,
+                        max=end_year,
+                        value=initial_years,
+                        step=1,
+                        marks={year: str(year) for year in marked_years} if has_timestamps else {},
+                        allowCross=False,
+                        pushable=1,
+                        disabled=year_span == 1,
+                        allow_direct_input=False,
+                        tooltip={"placement": "top"},
+                    ),
+                    html.P(
+                        "Each handle marks January 1. Filters the rankings, weekday and monthly charts.",
+                        id="year-range-note",
+                    ),
+                ],
+                className="year-range-slider",
+            ),
+        ],
+        className="year-range-toolbar liquid-glass",
+        **{"aria-labelledby": "year-range-title", "aria-describedby": "year-range-note"},
+    )
     left_column = html.Div(
         [
             top_listening_card(
@@ -60,40 +100,6 @@ def create_app(data: pd.DataFrame) -> Dash:
             ),
             listening_ridges_card(initial_plays),
             monthly_listening_card(initial_plays, initial_coverage),
-            html.Section(
-                [
-                    html.Header(
-                        [
-                            html.H2("Year range", id="year-range-title"),
-                            html.P(initial_label, id="year-range-summary", **{"aria-live": "polite"}),
-                        ],
-                        className="chart-heading year-range-heading",
-                    ),
-                    html.Div(
-                        dcc.RangeSlider(
-                            id="year-range",
-                            min=first_year,
-                            max=end_year,
-                            value=initial_years,
-                            step=1,
-                            marks={year: str(year) for year in range(first_year, end_year + 1)}
-                            if has_timestamps else {},
-                            allowCross=False,
-                            pushable=1,
-                            disabled=end_year - first_year == 1,
-                            allow_direct_input=False,
-                            tooltip={"placement": "top"},
-                        ),
-                        className="year-range-slider",
-                    ),
-                    html.P(
-                        "Each handle marks January 1 of its year.",
-                        className="chart-note",
-                    ),
-                ],
-                className="chart-card",
-                **{"aria-labelledby": "year-range-title"},
-            ),
         ],
         id="left-column",
     )
@@ -106,15 +112,22 @@ def create_app(data: pd.DataFrame) -> Dash:
         ],
         id="right-column",
     )
-    app.layout = html.Main(
+    dashboard = html.Main(
         [
             html.Header(
                 [
-                    html.P("Spotidash", className="app-name"),
+                    html.P(
+                        [
+                            html.Span([html.I(), html.I(), html.I()], className="app-mark", **{"aria-hidden": "true"}),
+                            "Spotidash",
+                        ],
+                        className="app-name",
+                    ),
                     html.H1("Listening history"),
                 ],
                 className="page-heading",
             ),
+            year_range,
             html.Div(
                 [left_column, right_column],
                 className="dashboard-columns",
@@ -122,6 +135,11 @@ def create_app(data: pd.DataFrame) -> Dash:
         ],
         className="dashboard",
     )
+
+    def layout() -> html.Div:
+        return html.Div([lyric_background(), dashboard], className="dashboard-scene")
+
+    app.layout = layout
 
     @app.callback(
         Output("listening-hours", "figure"),

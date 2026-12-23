@@ -3,6 +3,8 @@ import pandas as pd
 import plotly.graph_objects as go
 from dash import dcc, html
 
+from components.chart_theme import CHART_ACCENT, CHART_GRID, CHART_TEMPLATE
+
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 HOURS_PER_DAY = 24
 MILLISECONDS_PER_HOUR = 3_600_000
@@ -38,18 +40,13 @@ def weekly_listening_share(plays: pd.DataFrame) -> pd.DataFrame:
 def listening_ridgeplot(share: pd.DataFrame) -> go.Figure:
     figure = go.Figure()
     figure.update_layout(
-        template="plotly_white",
+        template=CHART_TEMPLATE,
         margin=dict(l=12, r=28, t=15, b=36),
-        font=dict(family="Inter, system-ui, sans-serif", color="#3c4842", size=12),
-        paper_bgcolor="#ffffff",
-        plot_bgcolor="#ffffff",
-        hoverlabel=dict(bgcolor="#192a22", font_color="#ffffff", align="left"),
         showlegend=False,
         xaxis=dict(
             range=[0, END_OF_DAY],
             tickvals=[0, 6, 12, 18, END_OF_DAY],
             ticktext=["00:00", "06:00", "12:00", "18:00", "23:59"],
-            gridcolor="#e8ede8",
             zeroline=False,
             fixedrange=True,
         ),
@@ -88,7 +85,7 @@ def listening_ridgeplot(share: pd.DataFrame) -> go.Figure:
                 x=[0, END_OF_DAY],
                 y=[baseline, baseline],
                 mode="lines",
-                line=dict(color="#dce8df", width=1),
+                line=dict(color=CHART_GRID, width=1),
                 hoverinfo="skip",
             )
         )
@@ -99,9 +96,9 @@ def listening_ridgeplot(share: pd.DataFrame) -> go.Figure:
                 customdata=list(zip(hour_labels, values)),
                 name=weekday,
                 mode="lines",
-                line=dict(color="#26775e", width=2),
+                line=dict(color=CHART_ACCENT, width=2),
                 fill="tonexty",
-                fillcolor="rgba(38, 119, 94, 0.24)",
+                fillcolor="rgba(71, 171, 152, 0.26)",
                 hovertemplate=(
                     f"<b>{weekday} · %{{customdata[0]}}</b>"
                     "<br>%{customdata[1]:.1f}% of the day’s listening<extra></extra>"

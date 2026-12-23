@@ -1,0 +1,141 @@
+@font-face {
+  font-family: Anybody;
+  src: url("fonts/anybody-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Anybody;
+  src: url("fonts/anybody-latin-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  font-display: swap;
+}
+
+.dashboard-scene {
+  position: relative;
+  isolation: isolate;
+}
+
+.lyric-background {
+  --drift-distance: 1;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.lyric-sticker {
+  --drift-x: calc(var(--lyric-travel-x) * var(--drift-distance));
+  --drift-y: calc(var(--lyric-travel-y) * var(--drift-distance));
+  --sticker-width: min(var(--lyric-width), 19vw);
+  --sticker-font: clamp(16px, 2.45vw, 36px);
+  position: absolute;
+  left: var(--lyric-x);
+  top: var(--lyric-y);
+  translate: -50% -50%;
+  isolation: isolate;
+  inline-size: var(--sticker-width);
+  color: var(--lyric-fill);
+  opacity: 0.88;
+  font-family: Anybody, "Arial Black", system-ui, sans-serif;
+  font-size: min(calc(var(--sticker-font) * var(--lyric-scale)), calc(var(--sticker-width) / var(--lyric-word-em)));
+  font-stretch: var(--lyric-stretch);
+  font-style: var(--lyric-style);
+  font-weight: var(--lyric-weight);
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+  text-align: center;
+  text-transform: var(--lyric-case);
+  text-wrap: balance;
+  transform: rotate(var(--lyric-angle));
+  animation: lyric-drift var(--lyric-duration) ease-in-out var(--lyric-delay) infinite;
+}
+
+.lyric-background:not([data-positioned]) .lyric-sticker {
+  visibility: hidden;
+}
+
+/* Two copies of the outline join the letterforms into a single sticker silhouette. */
+.lyric-sticker::before,
+.lyric-sticker::after {
+  content: attr(data-phrase);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.lyric-sticker::before {
+  color: var(--lyric-rim);
+  -webkit-text-stroke: 0.36em var(--lyric-rim);
+}
+
+.lyric-sticker::after {
+  color: var(--lyric-outline);
+  -webkit-text-stroke: 0.24em var(--lyric-outline);
+}
+
+@keyframes lyric-drift {
+  0%, 100% {
+    transform: translate3d(calc(var(--drift-x) * -0.55), calc(var(--drift-y) * 0.35), 0)
+      rotate(var(--lyric-angle));
+  }
+
+  35% {
+    transform: translate3d(calc(var(--drift-x) * 0.25), calc(var(--drift-y) * -0.8), 0)
+      rotate(calc(var(--lyric-angle) * 0.45 + 4deg));
+  }
+
+  72% {
+    transform: translate3d(var(--drift-x), calc(var(--drift-y) * 0.65), 0)
+      rotate(calc(var(--lyric-angle) * 0.8 - 3deg));
+  }
+}
+
+.dashboard-scene:has(.lyric-background) .page-heading {
+  border-color: rgb(255 255 255 / 54%);
+  background-color: transparent;
+  background-image: linear-gradient(90deg, #fcfdff 0 29%, rgb(248 252 255 / 95%) 41%, transparent 76%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.dashboard-scene:has(.lyric-background) .page-heading::before {
+  content: none;
+}
+
+@media (max-width: 640px) {
+  .lyric-background {
+    --drift-distance: 0.5;
+  }
+
+  .lyric-sticker {
+    --sticker-width: min(var(--lyric-width), 30vw);
+    --sticker-font: clamp(12px, 3.75vw, 21px);
+  }
+
+  .dashboard-scene:has(.lyric-background) .page-heading {
+    padding-bottom: 72px;
+    background-image: linear-gradient(#fcfdff 0 47%, rgb(248 252 255 / 90%) 59%, transparent 89%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lyric-sticker { animation: none; }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .dashboard-scene:has(.lyric-background) .page-heading {
+    background-color: var(--surface);
+  }
+}
+
+@media (prefers-contrast: more), (forced-colors: active) {
+  .lyric-background { display: none; }
+}

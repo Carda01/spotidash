@@ -7,13 +7,15 @@ uv sync
 uv run main.py
 ```
 
-Open [http://127.0.0.1:8050](http://127.0.0.1:8050). The bubble cloud shows the 10 songs, genres, or artists with the most listening time. Circle area represents listening time, and positions are only used to arrange the circles. Use the selector at the bottom right to change the grouping.
+Open [http://127.0.0.1:8050](http://127.0.0.1:8050). The bubble cloud shows the 10 songs, genres, or artists with the most listening time. Circle area represents listening time, and positions are only used to arrange the circles. Use the selector in the chart header to change the grouping.
 
 The ridgeline below the cloud shows each hour’s percentage of all listening on that weekday, using the clock times in the export. Playback durations are treated as continuous intervals ending at the recorded timestamps and are split across any hour boundaries.
 
 The Premium chart averages listening hours for each calendar month across years. It excludes partial months at the ends of the export and counts complete months with no plays as zero.
 
-The year slider filters the three charts in the left column. Each handle marks January 1 of its year, so a range of 2023 to 2024 shows only 2023.
+The floating year slider filters the bubble cloud, ridgeline, and Premium chart. Each handle marks January 1 of its year, so a range of 2023 to 2024 shows only 2023.
+
+When `data/background-lyrics.csv` is present, each page load samples up to 20 distinct entries from its `excerpt` column. The phrases drift across the full dashboard and scroll with it. They stay still relative to the page when reduced motion is enabled.
 
 The Discovery Map uses the full listening history. It identifies songs by track and artist name, then counts each song once in the country of its earliest recorded play. Color shows discoveries per listening hour in that country. Hover for the raw count and listening time. [Map boundaries from Plotly’s UN-based geodata](https://plotly.com/blog/improved-map-accuracy-plotlyjs-un-geodata/).
 

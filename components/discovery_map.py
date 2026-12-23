@@ -3,6 +3,7 @@ import plotly.graph_objects as go
 import pycountry
 from dash import Dash, dcc, html
 
+from components.chart_theme import CHART_TEMPLATE
 from reader import country_to_alpha2
 
 
@@ -46,11 +47,8 @@ def country_discoveries(plays: pd.DataFrame) -> pd.DataFrame:
 def discovery_choropleth(summary: pd.DataFrame) -> go.Figure:
     figure = go.Figure()
     figure.update_layout(
-        template="plotly_white",
+        template=CHART_TEMPLATE,
         margin=dict(l=4, r=4, t=30, b=14),
-        font=dict(family="Inter, system-ui, sans-serif", color="#3c4842", size=12),
-        paper_bgcolor="#ffffff",
-        hoverlabel=dict(bgcolor="#192a22", font_color="#ffffff", align="left"),
     )
     if summary.empty:
         figure.update_xaxes(visible=False)
@@ -73,11 +71,11 @@ def discovery_choropleth(summary: pd.DataFrame) -> go.Figure:
             zmin=0,
             zmax=summary["rate"].max() or 1,
             colorscale=[
-                [0.0, "#dceee2"],
-                [0.16, "#a9d0ba"],
-                [0.32, "#72af93"],
-                [0.6, "#367f63"],
-                [1.0, "#084c36"],
+                [0.0, "#c2e9db"],
+                [0.16, "#8ad6c2"],
+                [0.32, "#46ad9f"],
+                [0.6, "#187e80"],
+                [1.0, "#084d63"],
             ],
             marker_line_color="#ffffff",
             marker_line_width=0.65,
@@ -107,13 +105,13 @@ def discovery_choropleth(summary: pd.DataFrame) -> go.Figure:
         resolution=50,
         showframe=False,
         showland=True,
-        landcolor="#edf0ec",
+        landcolor="#e6edf2",
         showocean=True,
-        oceancolor="#f8faf8",
+        oceancolor="#f3f8fa",
         showcountries=True,
-        countrycolor="#d5ddd6",
-        coastlinecolor="#d5ddd6",
-        bgcolor="#ffffff",
+        countrycolor="#cbdbe3",
+        coastlinecolor="#cbdbe3",
+        bgcolor="rgba(0, 0, 0, 0)",
     )
     return figure
 

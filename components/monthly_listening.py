@@ -4,6 +4,8 @@ import pandas as pd
 import plotly.graph_objects as go
 from dash import dcc, html
 
+from components.chart_theme import CHART_ACCENT, CHART_TEMPLATE
+
 
 def average_monthly_listening(
     data: pd.DataFrame, coverage: tuple[pd.Timestamp, pd.Timestamp] | None = None
@@ -51,8 +53,8 @@ def monthly_listening_chart(averages: pd.DataFrame) -> go.Figure:
             customdata=[
                 [month_name[month], years] for month, years in averages["years"].items()
             ],
-            marker_color="#26775e",
-            marker_cornerradius=4,
+            marker_color=CHART_ACCENT,
+            marker_cornerradius=6,
             hovertemplate=(
                 "<b>%{customdata[0]}</b><br>%{y:,.1f} hours on average"
                 "<br>Years included: %{customdata[1]}<extra></extra>"
@@ -60,12 +62,8 @@ def monthly_listening_chart(averages: pd.DataFrame) -> go.Figure:
         )
     )
     figure.update_layout(
-        template="plotly_white",
+        template=CHART_TEMPLATE,
         margin=dict(l=12, r=18, t=16, b=36),
-        font=dict(family="Inter, system-ui, sans-serif", color="#3c4842", size=12),
-        paper_bgcolor="#ffffff",
-        plot_bgcolor="#ffffff",
-        hoverlabel=dict(bgcolor="#192a22", font_color="#ffffff", align="left"),
         bargap=0.28,
         xaxis=dict(
             type="category",
@@ -77,8 +75,6 @@ def monthly_listening_chart(averages: pd.DataFrame) -> go.Figure:
             title=dict(text="Average listening time (hours)", standoff=10),
             automargin=True,
             rangemode="tozero",
-            gridcolor="#e8ede8",
-            zerolinecolor="#dce8df",
             fixedrange=True,
         ),
     )
@@ -101,7 +97,7 @@ def monthly_listening_card(
     return html.Section(
         [
             html.Header(
-                html.H2("When should I pay for premium", id="monthly-listening-title"),
+                html.H2("When should I pay for Premium?", id="monthly-listening-title"),
                 className="chart-heading",
             ),
             html.Div(

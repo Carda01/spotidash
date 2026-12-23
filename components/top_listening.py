@@ -8,11 +8,11 @@ import pandas as pd
 import plotly.graph_objects as go
 from dash import Dash, Input, Output, State, dcc, html
 
+from components.chart_theme import CHART_ACCENT, CHART_TEMPLATE
 from reader import explode_genres
 
 
 VIEWS = {"song": "songs", "genre": "genres", "artist": "artists"}
-BUBBLE_COLOR = "#26775e"
 CIRCLE_POINTS = [(cos(tau * i / 80), sin(tau * i / 80)) for i in range(80)]
 
 
@@ -73,11 +73,8 @@ def pack_bubbles(radii: list[float], view: str) -> dict[int, tuple[float, float]
 def bubble_chart(ranking: pd.DataFrame, view: str) -> go.Figure:
     figure = go.Figure()
     figure.update_layout(
-        template="plotly_white",
+        template=CHART_TEMPLATE,
         margin=dict(l=12, r=12, t=12, b=16),
-        font=dict(family="Inter, system-ui, sans-serif", color="#3c4842", size=12),
-        paper_bgcolor="#ffffff",
-        plot_bgcolor="#ffffff",
         showlegend=False,
         xaxis=dict(visible=False, fixedrange=True, constrain="domain"),
         yaxis=dict(visible=False, fixedrange=True, constrain="domain", scaleanchor="x"),
@@ -120,8 +117,9 @@ def bubble_chart(ranking: pd.DataFrame, view: str) -> go.Figure:
                 y=[y + radius * dy for _, dy in CIRCLE_POINTS],
                 mode="lines",
                 fill="toself",
-                fillcolor=BUBBLE_COLOR,
-                line=dict(color="#205c4b", width=1),
+                fillcolor=CHART_ACCENT,
+                fillgradient=dict(type="radial", colorscale=[[0, "#197c76"], [1, "#0a5468"]]),
+                line=dict(color="#0b5a65", width=1),
                 hoveron="fills",
                 hoverinfo="none",
                 meta=dict(title=label, details=details),
@@ -192,10 +190,28 @@ def top_listening_card(
         [
             html.Header(
                 [
-                    html.H2("Top 10 songs", id="ranking-title"),
-                    html.P("Bubble area shows total listening time."),
+                    html.Div([
+                        html.H2("Top 10 songs", id="ranking-title"),
+                        html.P("Bubble area shows total listening time."),
+                    ]),
+                    html.Fieldset(
+                        [
+                            html.Legend("Group by", className="visually-hidden"),
+                            dcc.RadioItems(
+                                id="ranking-view",
+                                options=[
+                                    {"label": view.title(), "value": view}
+                                    for view in VIEWS
+                                ],
+                                value="song",
+                                inline=True,
+                                className="view-options liquid-glass",
+                            ),
+                        ],
+                        className="view-filter",
+                    ),
                 ],
-                className="chart-heading",
+                className="chart-heading ranking-heading",
             ),
             html.Div(
                 dcc.Graph(
@@ -214,28 +230,7 @@ def top_listening_card(
                 ),
                 className="bubble-hover-slot",
             ),
-            html.Footer(
-                [
-                    html.P(id="genre-note", className="genre-note"),
-                    html.Fieldset(
-                        [
-                            html.Legend("Group by"),
-                            dcc.RadioItems(
-                                id="ranking-view",
-                                options=[
-                                    {"label": view.title(), "value": view}
-                                    for view in VIEWS
-                                ],
-                                value="song",
-                                inline=True,
-                                className="view-options",
-                            ),
-                        ],
-                        className="view-filter",
-                    ),
-                ],
-                className="chart-footer",
-            ),
+            html.P(id="genre-note", className="chart-note genre-note"),
         ],
         className="chart-card",
         **{"aria-labelledby": "ranking-title"},

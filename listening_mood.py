@@ -121,9 +121,16 @@ def energy_gauge() -> go.Figure:
     ])
     for position, label in zip((-1, -0.5, 0, 0.5, 1), ENERGY_LABELS):
         angle = center - position * half_sweep
-        radius = 1.29 if abs(position) == 0.5 else 1.19
+        side_label = abs(position) == 0.5
+        radius = 1.18 if side_label else 1.19
         figure.add_annotation(
-            x=radius * cos(angle), y=radius * sin(angle), text=label, showarrow=False
+            x=radius * cos(angle),
+            y=radius * sin(angle),
+            text=label,
+            showarrow=False,
+            xanchor=("right" if position < 0 else "left") if side_label else "center",
+            yanchor="bottom" if side_label else "middle",
+            yshift=-7 if side_label else 0,
         )
     figure.update_layout(
         template="plotly_white",
@@ -132,7 +139,7 @@ def energy_gauge() -> go.Figure:
         plot_bgcolor="#ffffff",
         font=dict(family="Inter, system-ui, sans-serif", color="#172a22", size=12),
         showlegend=False,
-        xaxis=dict(visible=False, fixedrange=True, range=[-1.66, 1.66], constrain="domain"),
+        xaxis=dict(visible=False, fixedrange=True, range=[-1.88, 1.88], constrain="domain"),
         yaxis=dict(
             visible=False, fixedrange=True, range=[-0.93, 1.33], constrain="domain", scaleanchor="x"
         ),

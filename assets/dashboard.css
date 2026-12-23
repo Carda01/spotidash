@@ -297,6 +297,29 @@ body {
   margin-inline: clamp(6px, 2vw, 19px);
 }
 
+.bubble-hover-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin: 0 clamp(16px, 3vw, 28px) 8px;
+}
+
+.bubble-hover-card {
+  display: grid;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: #192a22;
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.bubble-hover-card:has(strong:empty) {
+  visibility: hidden;
+}
+
 .chart-footer {
   display: flex;
   flex-wrap: wrap;

@@ -14,6 +14,8 @@ from reader import explode_genres
 
 VIEWS = {"song": "songs", "genre": "genres", "artist": "artists"}
 CIRCLE_POINTS = [(cos(tau * i / 80), sin(tau * i / 80)) for i in range(80)]
+# Plotly closes the fill automatically. Repeat the first point to close the outline.
+CIRCLE_POINTS.append(CIRCLE_POINTS[0])
 
 
 def top_listening_time(data: pd.DataFrame, view: str) -> pd.DataFrame:
@@ -122,7 +124,7 @@ def bubble_chart(ranking: pd.DataFrame, view: str) -> go.Figure:
                     type="radial",
                     colorscale=[[0, "#66ed88"], [0.56, CHART_ACCENT], [1, "#1bb653"]],
                 ),
-                line=dict(color=CHART_ACCENT_LINE, width=1),
+                line=dict(color=CHART_ACCENT_LINE, width=1, simplify=False),
                 hoveron="fills",
                 hoverinfo="none",
                 meta=dict(title=label, details=details),

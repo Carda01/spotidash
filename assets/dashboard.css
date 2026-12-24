@@ -221,6 +221,21 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.year-range-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.year-playback-button {
+  min-width: 72px;
+}
+
+.year-playback-button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
 .year-range-slider {
   min-width: 0;
 }
@@ -641,7 +656,26 @@ body {
 }
 
 .bubble-chart {
+  position: relative;
+  overflow: clip;
   height: clamp(262px, 64cqw, 410px);
+}
+
+.departing-bubble {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 1px solid #148441;
+  border-radius: 50%;
+  background: radial-gradient(circle, #66ed88, var(--accent) 56%, #1bb653);
+  color: var(--ink);
+  font-weight: 650;
+  line-height: 1.15;
+  text-align: center;
+  white-space: pre-line;
+  pointer-events: none;
 }
 
 .bubble-hover-slot {

@@ -96,7 +96,7 @@ def listening_ridgeplot(share: pd.DataFrame) -> go.Figure:
                 customdata=list(zip(hour_labels, values)),
                 name=weekday,
                 mode="lines",
-                line=dict(color=CHART_ACCENT_LINE, width=2),
+                line=dict(color=CHART_ACCENT_LINE, width=2, simplify=False),
                 fill="tonexty",
                 fillcolor="rgba(34, 213, 99, 0.27)",
                 hovertemplate=(

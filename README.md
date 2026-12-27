@@ -1,4 +1,6 @@
-# Spotidash
+# unwrapped.
+
+**Less wrapping. More revealing.**
 
 Run the Spotify listening dashboard with [uv](https://docs.astral.sh/uv/).
 

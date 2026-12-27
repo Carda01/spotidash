@@ -75,11 +75,12 @@ body {
 .page-heading {
   position: relative;
   isolation: isolate;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: clamp(10px, 1.3vw, 16px);
+  gap: 6px clamp(10px, 1.3vw, 16px);
   overflow: hidden;
-  padding: clamp(20px, 3vw, 36px);
+  padding: clamp(16px, 2.1vw, 26px) clamp(20px, 3vw, 36px);
   margin-bottom: var(--gap);
   border: 1px solid rgb(255 255 255 / 85%);
   border-radius: calc(var(--card-radius) + 6px);
@@ -105,34 +106,28 @@ body {
 }
 
 .app-mark {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
-  color: #143221;
-  background: linear-gradient(155deg, #52eb7d, var(--accent));
+  display: block;
+  width: clamp(36px, 5vw, 62px);
+  aspect-ratio: 1;
 }
-
-.app-mark i {
-  width: 2px;
-  height: 9px;
-  border-radius: 99px;
-  background: currentColor;
-}
-
-.app-mark i:nth-child(2) { height: 15px; }
-.app-mark i:nth-child(3) { height: 6px; }
 
 .page-heading h1 {
   margin: 0;
-  font-size: clamp(36px, 5.3vw, 66px);
+  font-size: clamp(28px, 5.3vw, 66px);
   font-weight: 740;
   letter-spacing: -0.065em;
   line-height: 1;
+  text-wrap: balance;
+}
+
+.app-subtitle {
+  grid-column: 2;
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(13px, 1.55vw, 18px);
+  font-weight: 680;
+  line-height: 1.35;
+  text-wrap: balance;
 }
 
 .visually-hidden {
@@ -669,7 +664,6 @@ body {
   box-sizing: border-box;
   border: 1px solid #148441;
   border-radius: 50%;
-  background: radial-gradient(circle, #66ed88, var(--accent) 56%, #1bb653);
   color: var(--ink);
   font-weight: 650;
   line-height: 1.15;

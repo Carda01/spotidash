@@ -152,7 +152,7 @@ def concert_shortlist(app: Dash, plays: pd.DataFrame) -> html.Section:
                     html.Div(
                         [
                             html.H2("Who should I see live next?", id="concert-title"),
-                            html.P("Share of catalog tracks heard at least once"),
+                            html.P("Share of artist's discography tracks heard at least once"),
                         ],
                     ),
                     html.Button(
@@ -166,10 +166,7 @@ def concert_shortlist(app: Dash, plays: pd.DataFrame) -> html.Section:
                 className="chart-heading concert-heading",
             ),
             html.Ol(concert_rows(rankings), id="concert-rows", className="concert-rows"),
-            html.P(
-                "Top 20 by listening time · Full history · MusicBrainz catalog",
-                className="chart-note",
-            ),
+            html.P("Top 20 artists by listening time", className="chart-note"),
         ],
         className="chart-card",
         **{"aria-labelledby": "concert-title"},

@@ -7,12 +7,14 @@ from textwrap import TextWrapper
 import pandas as pd
 import plotly.graph_objects as go
 from dash import Dash, Input, Output, State, dcc, html
+from plotly.colors import sample_colorscale
 
-from components.chart_theme import CHART_ACCENT, CHART_ACCENT_LINE, CHART_INK, CHART_TEMPLATE
+from components.chart_theme import CHART_ACCENT_LINE, CHART_INK, CHART_TEMPLATE
 from reader import explode_genres
 
 
 VIEWS = {"song": "songs", "genre": "genres", "artist": "artists"}
+BUBBLE_COLORS = [[0, "#ccf3d7"], [0.68, "#78e5a2"], [1, "#16a75a"]]
 CIRCLE_POINTS = [(cos(tau * i / 80), sin(tau * i / 80)) for i in range(80)]
 # Plotly closes the fill automatically. Repeat the first point to close the outline.
 CIRCLE_POINTS.append(CIRCLE_POINTS[0])
@@ -100,6 +102,7 @@ def bubble_chart(
     *,
     positions: BubblePositions | None = None,
     bounds: BubbleBounds | None = None,
+    color_max: float | None = None,
 ) -> go.Figure:
     figure = go.Figure()
     figure.update_layout(
@@ -123,6 +126,8 @@ def bubble_chart(
 
     labels = ranking.iloc[:, 0].tolist()
     durations = ranking["ms_played"].tolist()
+    if color_max is None:
+        color_max = max(durations)
     if positions is None:
         positions = bubble_positions(ranking, view)
     left, right, bottom, top = bounds if bounds is not None else bubble_bounds(positions.values())
@@ -134,7 +139,10 @@ def bubble_chart(
     for index, (x, y, radius) in positions.items():
         label = labels[index]
         identity = [view, label]
-        details = f"{durations[index] / 3_600_000:,.2f} hours"
+        duration = durations[index]
+        shade = min(duration / color_max, 1)
+        center_color, edge_color = sample_colorscale(BUBBLE_COLORS, [0.9 * shade, shade])
+        details = f"{duration / 3_600_000:,.2f} hours"
         if view == "song":
             artist = ranking.at[index, "artist_name"]
             identity.append(artist)
@@ -146,10 +154,10 @@ def bubble_chart(
                 y=[y + radius * dy for _, dy in CIRCLE_POINTS],
                 mode="lines",
                 fill="toself",
-                fillcolor=CHART_ACCENT,
+                fillcolor=edge_color,
                 fillgradient=dict(
                     type="radial",
-                    colorscale=[[0, "#66ed88"], [0.56, CHART_ACCENT], [1, "#1bb653"]],
+                    colorscale=[[0, center_color], [1, edge_color]],
                 ),
                 line=dict(color=CHART_ACCENT_LINE, width=1, simplify=False),
                 hoveron="fills",
@@ -186,7 +194,7 @@ def bubble_chart(
     return figure
 
 
-def top_listening_card(app: Dash, initial_plays: pd.DataFrame) -> html.Section:
+def top_listening_card(app: Dash, initial_ranking: pd.DataFrame) -> html.Section:
     app.clientside_callback(
         """
         function (hover, figure) {
@@ -205,10 +213,7 @@ def top_listening_card(app: Dash, initial_plays: pd.DataFrame) -> html.Section:
         [
             html.Header(
                 [
-                    html.Div([
-                        html.H2("My Top 10 songs", id="ranking-title"),
-                        html.P("Bubble area shows total listening time."),
-                    ]),
+                    html.H2("My Top 10 songs", id="ranking-title"),
                     html.Fieldset(
                         [
                             html.Legend("Group by", className="visually-hidden"),
@@ -231,7 +236,7 @@ def top_listening_card(app: Dash, initial_plays: pd.DataFrame) -> html.Section:
             html.Div(
                 dcc.Graph(
                     id="top-listening-chart",
-                    figure=bubble_chart(top_listening_time(initial_plays, "song"), "song"),
+                    figure=bubble_chart(initial_ranking, "song"),
                     config={"displayModeBar": False},
                     responsive=True,
                     clear_on_unhover=True,

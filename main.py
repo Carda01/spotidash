@@ -29,6 +29,9 @@ from components.top_listening import (
 from reader import load_dataset, plays_in_period
 
 
+APP_TITLE = "unwrapped."
+
+
 def appearance_toolbar() -> html.Section:
     return html.Section(
         [
@@ -51,7 +54,7 @@ def appearance_toolbar() -> html.Section:
                         [
                             html.Div(
                                 [
-                                    html.Span("Card wash", id="card-wash-label"),
+                                    html.Span("Card opacity", id="card-wash-label"),
                                     html.Output("86%", id="card-wash-value"),
                                 ],
                                 className="card-wash-heading",
@@ -118,14 +121,18 @@ def create_app(data: pd.DataFrame) -> Dash:
         initial_label = year_selection_text(*initial_years)
 
     @lru_cache(maxsize=len(VIEWS))
+    def full_ranking(view: str) -> pd.DataFrame:
+        return top_listening_time(initial_plays, view)
+
+    @lru_cache(maxsize=len(VIEWS))
     def story_bubble_layouts(view: str):
-        full_ranking = top_listening_time(initial_plays, view)
-        duration_scale = full_ranking["ms_played"].max()
+        all_time = full_ranking(view)
+        duration_scale = all_time["ms_played"].max()
         rankings = {
             year: top_listening_time(selected_listening([first_year, year])[0], view)
             for year in range(first_year + 1, end_year)
         }
-        rankings[end_year] = full_ranking
+        rankings[end_year] = all_time
         positions = {
             year: bubble_positions(ranking, view, duration_scale)
             for year, ranking in rankings.items()
@@ -134,7 +141,7 @@ def create_app(data: pd.DataFrame) -> Dash:
         all_positions = [bubble for frame in positions.values() for bubble in frame.values()]
         return rankings, positions, bubble_bounds(all_positions) if all_positions else None
 
-    app = Dash(__name__, title="Spotidash")
+    app = Dash(__name__, title=APP_TITLE)
     # Keep tick labels legible for imports spanning many years. The handles still move in one-year steps.
     year_span = end_year - first_year
     mark_step = max(1, (year_span + 7) // 8)
@@ -194,7 +201,7 @@ def create_app(data: pd.DataFrame) -> Dash:
     left_column = html.Section(
         [
             year_range,
-            top_listening_card(app, initial_plays),
+            top_listening_card(app, full_ranking("song")),
             listening_ridges_card(initial_plays),
             monthly_listening_card(initial_plays, initial_coverage),
         ],
@@ -216,12 +223,13 @@ def create_app(data: pd.DataFrame) -> Dash:
         [
             html.Header(
                 [
-                    html.Span(
-                        [html.I(), html.I(), html.I()],
+                    html.Img(
+                        src=app.get_asset_url("unwrapped-logo.png"),
+                        alt="",
                         className="app-mark",
-                        **{"aria-hidden": "true"},
                     ),
-                    html.H1("Spotidash"),
+                    html.H1(APP_TITLE),
+                    html.P("Less wrapping. More revealing.", className="app-subtitle"),
                 ],
                 className="page-heading",
             ),
@@ -295,12 +303,16 @@ def create_app(data: pd.DataFrame) -> Dash:
     def update_listening(years: list[int], view: str, story_frame: int | None, rendered_years: list[int]):
         selected, coverage = selected_listening(years) if has_timestamps else (plays, initial_coverage)
         genre_note = "A play can count toward more than one genre." if view == "genre" and "genres" in selected else ""
+        all_time = full_ranking(view)
+        color_max = all_time["ms_played"].max() if not all_time.empty else None
         if has_timestamps and years == [first_year, story_frame]:
             rankings, positions, bounds = story_bubble_layouts(view)
-            bubbles = bubble_chart(rankings[story_frame], view, positions=positions[story_frame], bounds=bounds)
+            bubbles = bubble_chart(
+                rankings[story_frame], view, positions=positions[story_frame], bounds=bounds, color_max=color_max
+            )
         else:
             story_frame = None
-            bubbles = bubble_chart(top_listening_time(selected, view), view)
+            bubbles = bubble_chart(top_listening_time(selected, view), view, color_max=color_max)
 
         bubbles.update_layout(meta={"story_frame": story_frame})
         ranking = (

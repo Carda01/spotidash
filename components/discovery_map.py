@@ -122,7 +122,7 @@ def discovery_map_card(app: Dash, plays: pd.DataFrame) -> html.Section:
             html.Header(
                 [
                     html.H2("Discovery Map", id="discovery-map-title"),
-                    html.P("Where you heard songs for the first time"),
+                    html.P("Where I've heard songs for the first time"),
                 ],
                 className="chart-heading",
             ),
@@ -141,7 +141,6 @@ def discovery_map_card(app: Dash, plays: pd.DataFrame) -> html.Section:
                 ),
                 className="discovery-map",
             ),
-            html.P("Based on your full listening history.", className="chart-note"),
         ],
         className="chart-card",
         **{"aria-labelledby": "discovery-map-title"},

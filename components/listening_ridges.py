@@ -113,10 +113,7 @@ def listening_ridges_card(plays: pd.DataFrame) -> html.Section:
     return html.Section(
         [
             html.Header(
-                [
-                    html.H2("When do I listen?", id="listening-hours-title"),
-                    html.P("Share of each weekday’s listening by hour · Clock time as stored"),
-                ],
+                html.H2("When do I listen?", id="listening-hours-title"),
                 className="chart-heading",
             ),
             html.Div(
@@ -127,10 +124,6 @@ def listening_ridges_card(plays: pd.DataFrame) -> html.Section:
                     responsive=True,
                 ),
                 className="ridge-chart",
-            ),
-            html.P(
-                "Time in each hour is estimated from playback end times and durations.",
-                className="chart-note",
             ),
         ],
         className="chart-card",

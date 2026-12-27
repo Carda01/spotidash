@@ -36,18 +36,21 @@
     const bubbles = new Map();
 
     for (const [index, node] of [...plot.querySelectorAll(".scatterlayer .trace")].entries()) {
-      const meta = plot.data[index]?.meta;
+      const trace = plot.data[index];
+      const meta = trace?.meta;
       const fill = node.querySelector(".js-fill");
       if (!meta?.identity || !fill) continue;
       const label = plot.querySelector(`.infolayer .annotation[data-index="${meta.annotation}"]`);
       const text = label?.querySelector(".annotation-text");
       const lines = [...(text?.querySelectorAll(".line") ?? [])];
+      const stops = trace.fillgradient?.colorscale?.map(([point, color]) => `${color} ${point * 100}%`);
       bubbles.set(JSON.stringify(meta.identity), {
         node,
         label,
         box: localBox(fill, bounds),
         text: lines.length ? lines.map(line => line.textContent).join("\n") : text?.textContent,
         fontSize: text ? getComputedStyle(text).fontSize : null,
+        background: stops ? `radial-gradient(circle closest-side, ${stops.join(", ")})` : trace.fillcolor,
       });
     }
     return { container, width: bounds.width, bubbles };
@@ -58,12 +61,12 @@
   }
 
   function depart(container, width, bubble) {
-    const { box, text, fontSize } = bubble;
+    const { box, text, fontSize, background } = bubble;
     const exit = document.createElement("span");
     exit.className = "departing-bubble";
     exit.setAttribute("aria-hidden", "true");
     Object.assign(exit.style, {
-      left: `${box.x}px`, top: `${box.y}px`, width: `${box.width}px`, height: `${box.height}px`,
+      left: `${box.x}px`, top: `${box.y}px`, width: `${box.width}px`, height: `${box.height}px`, background,
     });
     if (text) {
       exit.textContent = text;

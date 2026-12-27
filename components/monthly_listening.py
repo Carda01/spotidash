@@ -111,10 +111,6 @@ def monthly_listening_card(
                 ),
                 className="monthly-chart",
             ),
-            html.P(
-                "Averages use complete calendar months in the export.",
-                className="chart-note",
-            ),
         ],
         className="chart-card",
         **{"aria-labelledby": "monthly-listening-title"},

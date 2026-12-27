@@ -10,6 +10,7 @@ import pandas as pd
 import plotly.graph_objects as go
 from dash import Dash, Input, Output, State, dcc, html
 
+from components.chart_theme import CHART_ACCENT, CHART_GRID, CHART_INK, CHART_TEMPLATE
 from reader import plays_in_period
 
 MOOD_CATALOG = Path(__file__).resolve().parents[1] / "catalog" / "genre_moods.csv"
@@ -84,9 +85,10 @@ def summarize_mood(
     return mood, 100 * mood_total / total if total else 0, energy_steps
 
 
-def energy_gauge() -> go.Figure:
+def energy_gauge(has_plays: bool) -> go.Figure:
     center = pi / 2
     half_sweep = radians(ENERGY_HALF_SWEEP)
+    needle_opacity = 1 if has_plays else 0
 
     def arc(start: float, stop: float, color: str) -> go.Scatter:
         angles = [start + (stop - start) * step / 100 for step in range(101)]
@@ -98,16 +100,16 @@ def energy_gauge() -> go.Figure:
             hoverinfo="skip",
         )
 
-    needle_color = "#172a22"
     figure = go.Figure([
-        arc(center + half_sweep, center - half_sweep, "#e8ede8"),
-        arc(center, center + half_sweep, "#26775e"),
-        arc(center, center - half_sweep, "#26775e"),
+        arc(center + half_sweep, center - half_sweep, CHART_GRID),
+        arc(center, center + half_sweep, CHART_ACCENT),
+        arc(center, center - half_sweep, CHART_ACCENT),
         go.Scatter(
             x=[0],
             y=[0],
             mode="markers",
-            marker=dict(color=needle_color, size=9),
+            marker=dict(color=CHART_INK, size=9),
+            opacity=needle_opacity,
             hoverinfo="skip",
         ),
         # The last trace points right at rest. CSS rotates it around the left end.
@@ -115,7 +117,8 @@ def energy_gauge() -> go.Figure:
             x=[0, 0.84],
             y=[0, 0],
             mode="lines",
-            line=dict(color=needle_color, width=3),
+            line=dict(color=CHART_INK, width=3),
+            opacity=needle_opacity,
             hoverinfo="skip",
         ),
     ])
@@ -133,11 +136,8 @@ def energy_gauge() -> go.Figure:
             yshift=-7 if side_label else 0,
         )
     figure.update_layout(
-        template="plotly_white",
+        template=CHART_TEMPLATE,
         margin=dict(l=8, r=8, t=8, b=4),
-        paper_bgcolor="#ffffff",
-        plot_bgcolor="#ffffff",
-        font=dict(family="Inter, system-ui, sans-serif", color="#172a22", size=12),
         showlegend=False,
         xaxis=dict(visible=False, fixedrange=True, range=[-1.88, 1.88], constrain="domain"),
         yaxis=dict(
@@ -156,8 +156,12 @@ def energy_display(day: date, steps: list[int], play_count: int) -> html.Div:
     lower = steps.count(-1)
     unspecified = play_count - len(steps)
     counts = f"{elevated} elevated · {lower} lower · {unspecified} unspecified"
-    initial_label = "Balanced" if steps else "No clear energy tags"
-    final_label = ENERGY_LABELS[int((positions[-1] + 1) * 2 + 0.5)] if steps else initial_label
+    if steps:
+        initial_label = "Balanced"
+        final_label = ENERGY_LABELS[int((positions[-1] + 1) * 2 + 0.5)]
+    else:
+        initial_label = "No clear energy tags" if play_count else "No energy reading"
+        final_label = initial_label
 
     return html.Div(
         [
@@ -167,7 +171,7 @@ def energy_display(day: date, steps: list[int], play_count: int) -> html.Div:
                     html.Div(
                         dcc.Graph(
                             id="daily-energy-gauge",
-                            figure=energy_gauge(),
+                            figure=energy_gauge(has_plays=play_count > 0),
                             config={"displayModeBar": False},
                             responsive=True,
                         ),
@@ -209,7 +213,10 @@ def listening_mood_card(app: Dash, plays: pd.DataFrame) -> html.Section:
         if day is None:
             return (
                 "No dated plays",
-                [html.P("Load a listening export with dated plays to see an estimate.", className="daily-mood-note")],
+                [
+                    html.P("Load a listening export with dated plays to see an estimate.", className="daily-mood-note"),
+                    energy_display(today, [], 0),
+                ],
                 today,
             )
 
@@ -219,12 +226,20 @@ def listening_mood_card(app: Dash, plays: pd.DataFrame) -> html.Section:
         elif chosen_day is None:
             day_label = f"Last listening day · {day_label}"
         if selected.empty:
-            return day_label, [html.P("No plays on this day.", className="daily-mood-note")], day
+            return day_label, [
+                html.P("No plays on this day.", className="daily-mood-note"),
+                energy_display(day, [], 0),
+            ], day
 
         mood, mood_coverage, steps = summarize_mood(selected, lookup)
         body = [
-            html.P(mood, className="daily-mood-value"),
-            html.P(f"Mood hints cover {mood_coverage:.0f}% of listening time.", className="daily-mood-note"),
+            html.Div(
+                [
+                    html.P(mood, className="daily-mood-value"),
+                    html.P(f"Mood hints cover {mood_coverage:.0f}% of listening time.", className="daily-mood-note"),
+                ],
+                className="daily-mood-result",
+            ),
             energy_display(day, steps, len(selected)),
         ]
         return day_label, body, day
@@ -296,6 +311,6 @@ def listening_mood_card(app: Dash, plays: pd.DataFrame) -> html.Section:
             ),
             html.Div(body, id="daily-mood-body", className="daily-mood-body", **{"aria-live": "polite"}),
         ],
-        className="chart-card",
+        className="chart-card daily-mood-card",
         **{"aria-labelledby": "daily-mood-title"},
     )

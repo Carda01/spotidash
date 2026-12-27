@@ -1,4 +1,4 @@
-from collections.abc import Callable
+from collections.abc import Collection
 from html import escape
 from math import cos, hypot, sin, sqrt, tau
 from random import Random
@@ -7,13 +7,20 @@ from textwrap import TextWrapper
 import pandas as pd
 import plotly.graph_objects as go
 from dash import Dash, Input, Output, State, dcc, html
+from plotly.colors import sample_colorscale
 
+from components.chart_theme import CHART_ACCENT_LINE, CHART_INK, CHART_TEMPLATE
 from reader import explode_genres
 
 
 VIEWS = {"song": "songs", "genre": "genres", "artist": "artists"}
-BUBBLE_COLOR = "#26775e"
+BUBBLE_COLORS = [[0, "#ccf3d7"], [0.68, "#78e5a2"], [1, "#16a75a"]]
 CIRCLE_POINTS = [(cos(tau * i / 80), sin(tau * i / 80)) for i in range(80)]
+# Plotly closes the fill automatically. Repeat the first point to close the outline.
+CIRCLE_POINTS.append(CIRCLE_POINTS[0])
+
+BubblePositions = dict[int, tuple[float, float, float]]
+BubbleBounds = tuple[float, float, float, float]
 
 
 def top_listening_time(data: pd.DataFrame, view: str) -> pd.DataFrame:
@@ -70,14 +77,37 @@ def pack_bubbles(radii: list[float], view: str) -> dict[int, tuple[float, float]
     return positions
 
 
-def bubble_chart(ranking: pd.DataFrame, view: str) -> go.Figure:
+def bubble_positions(ranking: pd.DataFrame, view: str, duration_scale: float | None = None) -> BubblePositions:
+    if ranking.empty:
+        return {}
+
+    durations = ranking["ms_played"].tolist()
+    longest = max(durations) if duration_scale is None else duration_scale
+    radii = [sqrt(duration / longest) for duration in durations]
+    return {index: (x, y, radii[index]) for index, (x, y) in pack_bubbles(radii, view).items()}
+
+
+def bubble_bounds(positions: Collection[tuple[float, float, float]]) -> BubbleBounds:
+    return (
+        min(x - radius for x, _, radius in positions),
+        max(x + radius for x, _, radius in positions),
+        min(y - radius for _, y, radius in positions),
+        max(y + radius for _, y, radius in positions),
+    )
+
+
+def bubble_chart(
+    ranking: pd.DataFrame,
+    view: str,
+    *,
+    positions: BubblePositions | None = None,
+    bounds: BubbleBounds | None = None,
+    color_max: float | None = None,
+) -> go.Figure:
     figure = go.Figure()
     figure.update_layout(
-        template="plotly_white",
+        template=CHART_TEMPLATE,
         margin=dict(l=12, r=12, t=12, b=16),
-        font=dict(family="Inter, system-ui, sans-serif", color="#3c4842", size=12),
-        paper_bgcolor="#ffffff",
-        plot_bgcolor="#ffffff",
         showlegend=False,
         xaxis=dict(visible=False, fixedrange=True, constrain="domain"),
         yaxis=dict(visible=False, fixedrange=True, constrain="domain", scaleanchor="x"),
@@ -95,39 +125,51 @@ def bubble_chart(ranking: pd.DataFrame, view: str) -> go.Figure:
         return figure
 
     labels = ranking.iloc[:, 0].tolist()
-    minutes = (ranking["ms_played"] / 60_000).tolist()
-    longest = max(minutes)
-    radii = [sqrt(duration / longest) for duration in minutes]
-    positions = pack_bubbles(radii, view)
-    left = min(x - radii[index] for index, (x, _) in positions.items())
-    right = max(x + radii[index] for index, (x, _) in positions.items())
-    bottom = min(y - radii[index] for index, (_, y) in positions.items())
-    top = max(y + radii[index] for index, (_, y) in positions.items())
+    durations = ranking["ms_played"].tolist()
+    if color_max is None:
+        color_max = max(durations)
+    if positions is None:
+        positions = bubble_positions(ranking, view)
+    left, right, bottom, top = bounds if bounds is not None else bubble_bounds(positions.values())
     figure.update_xaxes(range=[left - 0.15, right + 0.15])
     figure.update_yaxes(range=[bottom - 0.15, top + 0.15])
 
     # Estimate room for a centered label at the chart's usual desktop height.
     units_to_pixels = 350 / (top - bottom + 0.3)
-    for index, (x, y) in positions.items():
-        radius = radii[index]
+    for index, (x, y, radius) in positions.items():
         label = labels[index]
-        details = f"{minutes[index]:,.1f} minutes"
+        identity = [view, label]
+        duration = durations[index]
+        shade = min(duration / color_max, 1)
+        center_color, edge_color = sample_colorscale(BUBBLE_COLORS, [0.9 * shade, shade])
+        details = f"{duration / 3_600_000:,.2f} hours"
         if view == "song":
-            details = f"{ranking.at[index, 'artist_name']} · {details}"
+            artist = ranking.at[index, "artist_name"]
+            identity.append(artist)
+            details = f"{artist} · {details}"
+        label_width = int(radius * units_to_pixels * 1.6 / 7)
         figure.add_trace(
             go.Scatter(
                 x=[x + radius * dx for dx, _ in CIRCLE_POINTS],
                 y=[y + radius * dy for _, dy in CIRCLE_POINTS],
                 mode="lines",
                 fill="toself",
-                fillcolor=BUBBLE_COLOR,
-                line=dict(color="#205c4b", width=1),
+                fillcolor=edge_color,
+                fillgradient=dict(
+                    type="radial",
+                    colorscale=[[0, center_color], [1, edge_color]],
+                ),
+                line=dict(color=CHART_ACCENT_LINE, width=1, simplify=False),
                 hoveron="fills",
                 hoverinfo="none",
-                meta=dict(title=label, details=details),
+                meta=dict(
+                    title=label,
+                    details=details,
+                    identity=identity,
+                    annotation=len(figure.layout.annotations) if label_width >= 4 else None,
+                ),
             )
         )
-        label_width = int(radius * units_to_pixels * 1.6 / 7)
         if label_width >= 4:
             words = [
                 word if len(word) <= label_width else f"{word[:label_width - 1]}…"
@@ -146,17 +188,13 @@ def bubble_chart(ranking: pd.DataFrame, view: str) -> go.Figure:
                 text="<br>".join(escape(line) for line in lines),
                 showarrow=False,
                 captureevents=False,
-                font=dict(color="#ffffff", size=13, weight=650),
+                font=dict(color=CHART_INK, size=13, weight=650),
             )
 
     return figure
 
 
-def top_listening_card(
-    app: Dash,
-    initial_plays: pd.DataFrame,
-    select_plays: Callable[[list[int]], pd.DataFrame],
-) -> html.Section:
+def top_listening_card(app: Dash, initial_ranking: pd.DataFrame) -> html.Section:
     app.clientside_callback(
         """
         function (hover, figure) {
@@ -171,36 +209,34 @@ def top_listening_card(
         State("top-listening-chart", "figure"),
     )
 
-    @app.callback(
-        Output("top-listening-chart", "figure"),
-        Output("top-listening-chart", "hoverData"),
-        Output("ranking-title", "children"),
-        Output("genre-note", "children"),
-        Input("ranking-view", "value"),
-        Input("year-range", "value"),
-        prevent_initial_call=True,
-    )
-    def update_ranking(view: str, years: list[int]) -> tuple[go.Figure, None, str, str]:
-        selected = select_plays(years)
-        note = ""
-        if view == "genre" and "genres" in selected.columns:
-            note = "A play can count toward more than one genre."
-        ranking = top_listening_time(selected, view)
-        return bubble_chart(ranking, view), None, f"Top 10 {VIEWS[view]}", note
-
     return html.Section(
         [
             html.Header(
                 [
-                    html.H2("Top 10 songs", id="ranking-title"),
-                    html.P("Bubble area shows total listening time."),
+                    html.H2("My Top 10 songs", id="ranking-title"),
+                    html.Fieldset(
+                        [
+                            html.Legend("Group by", className="visually-hidden"),
+                            dcc.RadioItems(
+                                id="ranking-view",
+                                options=[
+                                    {"label": view.title(), "value": view}
+                                    for view in VIEWS
+                                ],
+                                value="song",
+                                inline=True,
+                                className="view-options liquid-glass",
+                            ),
+                        ],
+                        className="view-filter",
+                    ),
                 ],
-                className="chart-heading",
+                className="chart-heading ranking-heading",
             ),
             html.Div(
                 dcc.Graph(
                     id="top-listening-chart",
-                    figure=bubble_chart(top_listening_time(initial_plays, "song"), "song"),
+                    figure=bubble_chart(initial_ranking, "song"),
                     config={"displayModeBar": False},
                     responsive=True,
                     clear_on_unhover=True,
@@ -214,28 +250,7 @@ def top_listening_card(
                 ),
                 className="bubble-hover-slot",
             ),
-            html.Footer(
-                [
-                    html.P(id="genre-note", className="genre-note"),
-                    html.Fieldset(
-                        [
-                            html.Legend("Group by"),
-                            dcc.RadioItems(
-                                id="ranking-view",
-                                options=[
-                                    {"label": view.title(), "value": view}
-                                    for view in VIEWS
-                                ],
-                                value="song",
-                                inline=True,
-                                className="view-options",
-                            ),
-                        ],
-                        className="view-filter",
-                    ),
-                ],
-                className="chart-footer",
-            ),
+            html.P(id="genre-note", className="chart-note genre-note"),
         ],
         className="chart-card",
         **{"aria-labelledby": "ranking-title"},

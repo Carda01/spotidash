@@ -1,6 +1,6 @@
-# unwrapped.
+# Unwrapped
 
-**Less wrapping. More revealing.**
+Spotify wraps. **Unwrapped** reveals.
 
 Run the Spotify listening dashboard with [uv](https://docs.astral.sh/uv/).
 

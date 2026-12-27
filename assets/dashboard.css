@@ -125,9 +125,13 @@ body {
   margin: 0;
   color: var(--muted);
   font-size: clamp(13px, 1.55vw, 18px);
-  font-weight: 680;
+  font-weight: 550;
   line-height: 1.35;
   text-wrap: balance;
+}
+
+.app-subtitle strong {
+  font-weight: 760;
 }
 
 .visually-hidden {

@@ -29,7 +29,7 @@ from components.top_listening import (
 from reader import load_dataset, plays_in_period
 
 
-APP_TITLE = "unwrapped."
+APP_TITLE = "Unwrapped"
 
 
 def appearance_toolbar() -> html.Section:
@@ -229,7 +229,7 @@ def create_app(data: pd.DataFrame) -> Dash:
                         className="app-mark",
                     ),
                     html.H1(APP_TITLE),
-                    html.P("Less wrapping. More revealing.", className="app-subtitle"),
+                    html.P(["Spotify wraps. ", html.Strong(APP_TITLE), " reveals."], className="app-subtitle"),
                 ],
                 className="page-heading",
             ),
@@ -303,16 +303,18 @@ def create_app(data: pd.DataFrame) -> Dash:
     def update_listening(years: list[int], view: str, story_frame: int | None, rendered_years: list[int]):
         selected, coverage = selected_listening(years) if has_timestamps else (plays, initial_coverage)
         genre_note = "A play can count toward more than one genre." if view == "genre" and "genres" in selected else ""
-        all_time = full_ranking(view)
-        color_max = all_time["ms_played"].max() if not all_time.empty else None
         if has_timestamps and years == [first_year, story_frame]:
             rankings, positions, bounds = story_bubble_layouts(view)
             bubbles = bubble_chart(
-                rankings[story_frame], view, positions=positions[story_frame], bounds=bounds, color_max=color_max
+                rankings[story_frame],
+                view,
+                positions=positions[story_frame],
+                bounds=bounds,
+                color_max=rankings[end_year]["ms_played"].max(),
             )
         else:
             story_frame = None
-            bubbles = bubble_chart(top_listening_time(selected, view), view, color_max=color_max)
+            bubbles = bubble_chart(top_listening_time(selected, view), view)
 
         bubbles.update_layout(meta={"story_frame": story_frame})
         ranking = (

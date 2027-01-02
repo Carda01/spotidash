@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en" class="about-document">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>About {{ app_title }}</title>
+    <link rel="icon" href="{{ favicon_url }}">
+    <link rel="stylesheet" href="{{ stylesheet_url }}">
+  </head>
+  <body>
+    <main class="dashboard about-page">
+      <header class="page-heading about-heading">
+        <img src="{{ logo_url }}" class="app-mark" alt="">
+        <h1>About {{ app_title }}</h1>
+        <a href="{{ dashboard_url }}" class="toolbar-action about-return"><span aria-hidden="true">←</span> Dashboard</a>
+      </header>
+      <article class="chart-card about-article">
+        <div class="about-copy">
+          <p>
+            I built this dashboard primarily for myself. I wanted to take a closer look at my
+            Spotify data and answer a few questions about my listening habits. I think it could
+            also be useful to other Spotify users who are curious about how they listen.
+          </p>
+          <section aria-labelledby="about-name-title">
+            <h2 id="about-name-title">Why Unwrapped?</h2>
+            <p>
+              The name <strong>Unwrapped</strong> is a nod to Spotify Wrapped, Spotify’s annual
+              personalized listening recap. I chose it because I wanted to go deeper into the
+              listening history behind that recap.
+              <a href="https://newsroom.spotify.com/2026-12-02/2026-wrapped-user-experience/">About Spotify Wrapped 2026</a>
+            </p>
+            <p>
+              I chose Plus Jakarta Sans because it feels close to Spotify’s typeface, and I used
+              green throughout the dashboard to echo Spotify’s palette. The logo references Spotify’s
+              mark, with a peeled-back corner that suggests the act of unwrapping.
+            </p>
+          </section>
+          <section aria-labelledby="about-layout-title">
+            <h2 id="about-layout-title">Dashboard layout</h2>
+            <figure class="about-diagram">
+              <img src="{{ diagram_url }}" width="1084" height="884" alt="Wireframe showing two columns, each with a toolbar above three chart cards. The left column groups its cards inside one panel.">
+              <figcaption>
+                <p>
+                  On desktop, the dashboard is split into two columns. The charts on the left
+                  respond to the year-range filter. The cards on the right look at a single
+                  day or my full listening history.
+                </p>
+              </figcaption>
+            </figure>
+          </section>
+          <section aria-labelledby="about-material-title">
+            <h2 id="about-material-title">Liquid Glass</h2>
+            <p>
+              I use several Apple devices and love how their interfaces feel. Apple’s Liquid Glass
+              design inspired the translucent cards, soft blur, and rounded controls in the dashboard.
+              <a href="https://developer.apple.com/documentation/TechnologyOverviews/liquid-glass">Apple’s Liquid Glass design guide</a>
+            </p>
+            <p>
+              Move the <strong>Card opacity</strong> slider left to make the cards more transparent.
+              I like using a lower setting to let more of the drifting lyrics and their colors show
+              through. Move it right toward 100% when you want a more solid surface behind the charts.
+            </p>
+            <figure class="about-toolbar-capture">
+              <img src="{{ opacity_toolbar_url }}" width="1226" height="286" alt="Appearance toolbar with the Card opacity slider set to 65 percent.">
+            </figure>
+          </section>
+          <section aria-labelledby="about-lyrics-title">
+            <h2 id="about-lyrics-title">Lyric background</h2>
+            <figure class="about-diagram about-lyric-example">
+              <figcaption>
+                <p>
+                  Each time the dashboard loads, it randomly picks 20 short lyric excerpts from
+                  my top songs. They float behind the cards as I scroll. Click
+                  <strong>Refresh background</strong> in the Appearance toolbar to pick a new set.
+                </p>
+                <p>
+                  To respect the copyright of the full lyrics, I asked an AI to select one brief
+                  excerpt from a verse in each of my 100 most-listened songs.
+                </p>
+                <p>
+                  Spotify’s direct-message lyric stickers inspired the look. I used the Anybody
+                  variable font and randomized the size, width, weight, color, and tilt to get close
+                  to their bold lettering and colorful outlines.
+                </p>
+                <p>
+                  I wanted the background to say something about me and the music I listen to.
+                  Sometimes a line catches my eye and I try to remember which song it’s from.
+                  Recognizing it can bring back memories from a period of my life I haven’t thought
+                  about in a while.
+                </p>
+              </figcaption>
+              <img src="{{ lyric_stickers_url }}" width="1179" height="2149" loading="lazy" alt="Spotify’s direct-message lyric sticker picker, showing a grid of colorful, outlined lyric stickers.">
+            </figure>
+          </section>
+          <section aria-labelledby="about-top-ten-title">
+            <h2 id="about-top-ten-title">My Top 10</h2>
+            <p>
+              Use the <strong>Song</strong>, <strong>Genre</strong>, and <strong>Artist</strong>
+              tabs to switch between my top ten in each category by listening time.
+            </p>
+            <figure class="about-chart-image">
+              <img src="{{ top_listening_url }}" width="1256" height="936" loading="lazy" alt="My Top 10 chart with the Song tab selected and ten green bubbles of varying sizes and shades.">
+            </figure>
+            <p>
+              Bubble area and shade of green both represent listening time. I used both because
+              differences in size alone were hard to see, especially among my top ten songs.
+              Bigger, darker bubbles mean more listening time. Smaller, lighter bubbles mean less.
+              With just ten bubbles, I left out a legend in hours. The visual cues make comparisons
+              easy, and you can hover over a bubble to see its listening time in hours.
+            </p>
+            <p>
+              When you set the year range by hand, both scales adjust to the selected period.
+              The biggest, darkest bubble represents what I listened to most in those years.
+            </p>
+            <p>
+              During playback, both scales stay fixed to my full listening history. You can see
+              bubbles start small and light and watch them grow and darken as each year adds to
+              their listening time.
+            </p>
+          </section>
+          <section aria-labelledby="about-listening-hours-title">
+            <h2 id="about-listening-hours-title">When do I listen?</h2>
+            <p>
+              Each line shows how my listening time is spread across the hours of one weekday,
+              so I can compare my listening habits across the week.
+            </p>
+            <figure class="about-chart-image">
+              <img src="{{ listening_hours_url }}" width="1232" height="834" loading="lazy" alt="Seven green lines showing the share of listening time by hour for Monday through Sunday.">
+            </figure>
+            <p>
+              I wanted to see how my listening fits into my daily routine. Some of the peaks lined
+              up with times when I usually study or take a shower.
+            </p>
+            <p>
+              Hover over a line to see the percentage of that weekday’s listening that happened
+              in that hour. For example, the share for Monday at 8 a.m. is the average listening
+              time during that hour divided by the average total listening time on Mondays in
+              the selected year range.
+            </p>
+          </section>
+          <section aria-labelledby="about-monthly-listening-title">
+            <h2 id="about-monthly-listening-title">When should I pay for Premium?</h2>
+            <p>
+              Each bar shows my average listening hours for a calendar month across the selected
+              years, so I can see when I tend to listen more. The January bar, for example,
+              averages my total hours across all complete Januaries in that range.
+            </p>
+            <figure class="about-chart-image">
+              <img src="{{ monthly_listening_url }}" width="1240" height="698" loading="lazy" alt="Bar chart of average listening hours from January to December, with August as the shortest bar.">
+            </figure>
+            <p>
+              I wanted to know when I listen enough to make Spotify Premium worth paying for.
+              I found that I tend to listen less in July and August, with August
+              the quietest month in this view. Those are the first months I’d consider going
+              without Premium.
+            </p>
+          </section>
+          <section aria-labelledby="about-year-range-title">
+            <h2 id="about-year-range-title">Year range</h2>
+            <p>
+              The <strong>Year range</strong> toolbar filters all three charts above. I can drag
+              the handles to focus on a single year or skip the first few years to see what my
+              listening habits look like more recently. Each handle marks January 1, so setting
+              them to 2024 and 2025 shows just 2024.
+            </p>
+            <figure class="about-toolbar-capture">
+              <img src="{{ year_range_url }}" width="1220" height="224" loading="lazy" alt="Year range toolbar showing 2018–2025, with a two-handle slider and a Play button.">
+            </figure>
+            <p>
+              Press <strong>Play</strong> to start with the first year in my listening history.
+              The right handle moves forward one year at a time, adding that year’s listening
+              to the animation in all three charts.
+            </p>
+            <p>
+              I wanted playback to tell the story of how my tastes and routines changed as I grew
+              up. Starting university and going to work changed how I spent my days. Watching the
+              charts move together lets me see those shifts in what I listened to and when.
+            </p>
+          </section>
+        </div>
+      </article>
+    </main>
+  </body>
+</html>

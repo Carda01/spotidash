@@ -3,6 +3,7 @@ from functools import lru_cache
 
 import pandas as pd
 from dash import ClientsideFunction, Dash, Input, Output, State, dcc, html, no_update
+from flask import render_template
 
 from components.concert_shortlist import concert_shortlist
 from components.discovery_map import discovery_map_card
@@ -32,18 +33,24 @@ from reader import load_dataset, plays_in_period
 APP_TITLE = "Unwrapped"
 
 
-def appearance_toolbar() -> html.Section:
+def appearance_toolbar(about_url: str) -> html.Section:
     return html.Section(
         [
             html.Header(
                 [
                     html.H2("Appearance", id="appearance-title"),
-                    html.A(
-                        ["GitHub", html.Span("↗", **{"aria-hidden": "true"})],
-                        href="https://github.com/Carda01/spotidash",
-                        target="_blank",
-                        rel="noopener noreferrer",
-                        className="toolbar-action",
+                    html.Div(
+                        [
+                            html.A("About", href=about_url, className="toolbar-action"),
+                            html.A(
+                                ["GitHub", html.Span("↗", **{"aria-hidden": "true"})],
+                                href="https://github.com/Carda01/spotidash",
+                                target="_blank",
+                                rel="noopener noreferrer",
+                                className="toolbar-action",
+                            ),
+                        ],
+                        className="appearance-links",
                     ),
                 ],
                 className="dashboard-toolbar-heading",
@@ -142,6 +149,25 @@ def create_app(data: pd.DataFrame) -> Dash:
         return rankings, positions, bubble_bounds(all_positions) if all_positions else None
 
     app = Dash(__name__, title=APP_TITLE)
+
+    @app.server.get(f"{app.config.routes_pathname_prefix}about", strict_slashes=False)
+    def about() -> str:
+        return render_template(
+            "about.html",
+            app_title=APP_TITLE,
+            dashboard_url=app.get_relative_path("/"),
+            logo_url=app.get_asset_url("unwrapped-logo.png"),
+            favicon_url=app.get_asset_url("favicon.ico"),
+            diagram_url=app.get_asset_url("about-dashboard-layout.png"),
+            opacity_toolbar_url=app.get_asset_url("about-opacity-toolbar.png"),
+            lyric_stickers_url=app.get_asset_url("about-lyric-stickers.png"),
+            top_listening_url=app.get_asset_url("about-top-listening.png"),
+            listening_hours_url=app.get_asset_url("about-listening-hours.png"),
+            monthly_listening_url=app.get_asset_url("about-monthly-listening.png"),
+            year_range_url=app.get_asset_url("about-year-range.png"),
+            stylesheet_url=app.get_asset_url("dashboard.css"),
+        )
+
     # Keep tick labels legible for imports spanning many years. The handles still move in one-year steps.
     year_span = end_year - first_year
     mark_step = max(1, (year_span + 7) // 8)
@@ -212,7 +238,7 @@ def create_app(data: pd.DataFrame) -> Dash:
 
     right_column = html.Div(
         [
-            appearance_toolbar(),
+            appearance_toolbar(app.get_relative_path("/about")),
             listening_mood_card(app, plays),
             discovery_map_card(app, plays),
             concert_shortlist(app, plays),

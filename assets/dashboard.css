@@ -206,6 +206,12 @@ body {
   letter-spacing: -0.015em;
 }
 
+.appearance-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .year-range-heading p,
 .year-range-slider p {
   margin: 0;
@@ -844,4 +850,95 @@ body {
   .dashboard-toolbar .dash-slider-thumb:not([data-disabled]):is(:focus, :hover, :active) {
     transform: none;
   }
+}
+
+.about-document { scroll-padding-top: var(--gap); }
+.about-page { max-width: 960px; }
+
+.about-heading {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.about-heading h1 { font-size: clamp(28px, 5vw, 58px); }
+
+.about-article {
+  padding: clamp(18px, 2.4vw, 28px);
+}
+
+.about-copy {
+  display: grid;
+  gap: clamp(22px, 3vw, 32px);
+  max-width: 78ch;
+}
+
+.about-copy section {
+  display: grid;
+  gap: 10px;
+}
+
+.about-copy h2 {
+  margin: 0;
+  font-size: clamp(20px, 2.45vw, 26px);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.about-copy p {
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(14px, 1.55vw, 16px);
+  line-height: 1.65;
+}
+
+.about-copy a {
+  color: var(--accent-ink);
+  font-weight: 650;
+  text-underline-offset: 3px;
+}
+
+.about-diagram {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+  align-items: center;
+  gap: clamp(12px, 2.4vw, 24px);
+  margin: 2px 0;
+}
+
+.about-diagram img,
+.about-toolbar-capture img,
+.about-chart-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.about-toolbar-capture {
+  width: min(100%, 548px);
+  margin: 0;
+}
+
+[aria-labelledby="about-year-range-title"] .about-toolbar-capture {
+  justify-self: center;
+}
+
+.about-chart-image {
+  width: min(90%, 520px);
+  margin: 0 auto;
+}
+
+.about-chart-image img,
+[aria-labelledby="about-year-range-title"] .about-toolbar-capture img {
+  box-sizing: border-box;
+}
+
+.about-lyric-example { align-items: start; }
+.about-lyric-example p + p { margin-top: 10px; }
+.about-lyric-example img { max-width: 300px; }
+
+@media (max-width: 540px) {
+  .about-heading { grid-template-columns: auto minmax(0, 1fr); }
+  .about-return { grid-column: 2; justify-self: start; }
+  .about-diagram { grid-template-columns: minmax(0, 1fr); }
 }

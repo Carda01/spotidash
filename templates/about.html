@@ -177,6 +177,97 @@
               charts move together lets me see those shifts in what I listened to and when.
             </p>
           </section>
+          <section aria-labelledby="about-listening-mood-title">
+            <h2 id="about-listening-mood-title">Listening mood</h2>
+            <p>
+              I can use <strong>Choose a day</strong> to pick a date from the calendar and see
+              how energetic the music I listened to that day was. The card opens on the latest
+              day with listening in my history.
+            </p>
+            <figure class="about-chart-image">
+              <img src="{{ listening_mood_url }}" width="1342" height="874" loading="lazy" alt="Listening mood card with a date picker, a Danceable mood label, and an energy gauge pointing to Lively.">
+            </figure>
+            <p>
+              I originally wanted this chart to pick up new plays every hour, so I could check in
+              on my energy and mood throughout the day. I was working from a downloaded Spotify
+              history and didn’t have a daily feed of new plays. The gauge became a way to look
+              back at individual days in the export.
+            </p>
+            <p>
+              With so many genres in my history, I asked an AI to suggest an energy level and a
+              mood hint for each one. Reggaeton, for example, is labeled elevated and danceable.
+              A classical piece might be mellow, and the same genre can include far more energetic
+              pieces. For genres like classical, the AI left the mood or energy unspecified when
+              the genre alone was too broad to tell.
+            </p>
+            <p>
+              Above the gauge, the card shows the mood that accounts for the most listening time,
+              or <strong>Mixed</strong> when the top moods are close. The percentage shows how much
+              of that day’s listening time had a mood hint.
+            </p>
+            <p>
+              I modeled the dial and its animation on a pressure gauge. I imagined a burst of
+              energy making the needle swing the way it does when pressure rises. Starting in the
+              middle, the needle steps right for each elevated-energy play and left for each
+              lower-energy play. Unspecified or conflicting energy tags leave it where it is.
+            </p>
+            <p>
+              I found myself looking for the rarer days when the needle ended up on the left.
+              Sometimes I’d look through the photos I took that day to remember what I was doing.
+              A few of those readings lined up with days when something had made me sad or when
+              I’d been especially busy. That made the gauge a helpful way to revisit those days.
+            </p>
+          </section>
+          <section aria-labelledby="about-discovery-map-title">
+            <h2 id="about-discovery-map-title">Discovery Map</h2>
+            <p>
+              The map shows where I first heard songs across my full Spotify listening history.
+              I count a song as a discovery on its first recorded play and assign it to the
+              country where I was listening.
+            </p>
+            <figure class="about-chart-image">
+              <img src="{{ discovery_map_url }}" width="1154" height="890" loading="lazy" alt="Map of Europe with countries shaded in green by the number of new songs discovered per hour of listening.">
+            </figure>
+            <p>
+              I’ve been lucky to travel and live in different parts of Europe. I wanted to see
+              whether spending time abroad and meeting people from different cultures, who spoke
+              different languages, changed how often I discovered new music.
+            </p>
+            <p>
+              I did most of my listening in Italy, so raw counts would be heavily influenced by
+              how much more I listened there. To compare countries, I divide the number of songs
+              I discovered in each country by the hours I spent listening there. Darker green
+              means more discoveries per hour of listening.
+            </p>
+            <p>
+              I discovered more songs per hour in France, Spain, Greece, and Lithuania than I did
+              in Italy. Belgium was the exception among the places I lived abroad. In those four
+              countries I mostly spent time with international groups. In Belgium I was usually
+              with an Italian group, so I may have heard more songs I already knew. I found it
+              fascinating that the people I was around might help explain what I saw on the map.
+            </p>
+          </section>
+          <section aria-labelledby="about-concert-shortlist-title">
+            <h2 id="about-concert-shortlist-title">Who should I see live next?</h2>
+            <p>
+              When I’m deciding who to see live, I want to know how much of an artist’s music
+              I’ve already heard. The shortlist starts with my top 20 artists by listening time
+              and compares my full listening history with their MusicBrainz discographies.
+            </p>
+            <figure class="about-chart-image">
+              <img src="{{ concert_shortlist_url }}" width="1138" height="712" loading="lazy" alt="Concert Shortlist with green bars showing the percentage and number of catalog tracks heard for each artist.">
+            </figure>
+            <p>
+              Each bar shows the percentage of that artist’s catalog I’ve heard at least once,
+              alongside the number of tracks I’ve heard and the catalog total. It helps me spot
+              the artists whose music I know best when I’m choosing a concert.
+            </p>
+            <p>
+              I added a <strong>Hide</strong> button to set an artist aside if I’ve already seen
+              them live or they have no shows near me right now. <strong>Reset</strong> brings
+              back the hidden artists and restores the default view.
+            </p>
+          </section>
         </div>
       </article>
     </main>

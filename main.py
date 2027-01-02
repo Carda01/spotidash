@@ -165,6 +165,9 @@ def create_app(data: pd.DataFrame) -> Dash:
             listening_hours_url=app.get_asset_url("about-listening-hours.png"),
             monthly_listening_url=app.get_asset_url("about-monthly-listening.png"),
             year_range_url=app.get_asset_url("about-year-range.png"),
+            listening_mood_url=app.get_asset_url("about-listening-mood.png"),
+            discovery_map_url=app.get_asset_url("about-discovery-map.png"),
+            concert_shortlist_url=app.get_asset_url("about-concert-shortlist.png"),
             stylesheet_url=app.get_asset_url("dashboard.css"),
         )
 
